@@ -25,7 +25,7 @@ function BenefitChip({
   return (
     <span
       title={title}
-      className={`min-w-0 max-w-full truncate rounded-full border border-accent/50 bg-accent-soft px-2.5 py-0.5 text-[11px] font-semibold text-accent transition-colors duration-200 ${className}`}
+      className={`min-w-0 max-w-full whitespace-normal break-words rounded-2xl border border-accent/50 bg-accent-soft px-2.5 py-0.5 text-[11px] font-semibold leading-snug text-accent transition-colors duration-200 ${className}`}
     >
       {children}
     </span>
