@@ -167,6 +167,8 @@ describe("scrapeStore", () => {
       grams: 250,
       origin: "Burundi",
       category: "single-origin",
+      image_url:
+        "https://mieltostadores.com/storage/74/wYIw5HilpGxqsjXvh64AkGeiYRwTI6aods99bUEX.webp",
     });
   });
 

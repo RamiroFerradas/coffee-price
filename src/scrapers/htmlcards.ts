@@ -1,7 +1,7 @@
 import { parseArsPrice, parseGrams } from "@/lib/normalize";
 import type { RawProduct } from "@/lib/types";
 import { fetchText } from "./http";
-import { decodeEntities } from "./ldjson";
+import { absoluteUrl, decodeEntities } from "./ldjson";
 import type { HtmlCardsStore } from "./stores";
 
 export interface HtmlCardsScrapeDeps {
@@ -14,6 +14,7 @@ export interface HtmlCardsScrapeDeps {
 const CARD = /<article\b([\s\S]*?)(?=<article\b|<\/main>|<\/body>)/g;
 const HREF = /href="(https?:\/\/[^"]+)"/;
 const NAME = /<h3\b[^>]*>([\s\S]*?)<\/h3>/;
+const IMAGE = /<img\b[^>]*\bsrc="([^"]+)"/i;
 const PRICE = /\$\s?[\d.]{3,}(?:,\d{2})?/;
 const SIZE_CELL = />[^<]*?(\d+(?:[.,]\d+)?\s?(?:kgs?|grs?|gramos?|g))\s*</i;
 
@@ -72,7 +73,7 @@ function rowsFromPage(config: HtmlCardsStore, html: string): RawProduct[] {
       url: href.split(/[?#]/)[0],
       roaster: config.roaster,
       price,
-      image_url: null,
+      image_url: absoluteUrl(IMAGE.exec(body)?.[1], config.baseUrl),
       // The published size label is the bag size; the page name may omit it.
       grams: parseGrams(textOf(SIZE_CELL.exec(body)?.[1])) ?? parseGrams(name),
       in_stock: true,
