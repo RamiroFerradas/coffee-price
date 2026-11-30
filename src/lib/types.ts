@@ -15,7 +15,12 @@ export type StoreId =
   | "chiquitito"
   | "puertoblest"
   | "ruffocoffee"
-  | "brunobrown";
+  | "brunobrown"
+  | "mistizal"
+  | "caferegistrado"
+  | "perseverancia"
+  | "kissaten"
+  | "mieltostadores";
 
 export interface Product {
   id: string;

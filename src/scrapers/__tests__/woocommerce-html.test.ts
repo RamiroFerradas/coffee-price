@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { scrapeWooHtml } from "../woocommerce-html";
-import { getStore, type WooHtmlStore } from "../stores";
+import type { WooHtmlStore } from "../stores";
 import { fixture, makeFetch } from "./fixture";
 
 const SITEMAP_URL = "https://flatnwhite.com/product-sitemap.xml";
@@ -13,9 +13,22 @@ const MARAX = "https://flatnwhite.com/lelit-marax/";
 
 const COFFEE_URLS = [COLOMBIA, BURUNDI, ETIOPIA, RUANDA];
 
-const config = () => getStore("flatnwhite") as WooHtmlStore;
+// flatnwhite moved to the Store API when its 2026 redesign dropped the
+// WooCommerce JSON-LD, so the HTML adapter is exercised through a local
+// config: the fixtures below are the archived markup it must keep supporting.
+const FLATWHITE_HTML: WooHtmlStore = {
+  id: "flatnwhite",
+  platform: "woocommerce-html",
+  roaster: "Flat & White",
+  baseUrl: "https://flatnwhite.com",
+  discovery: { kind: "archive", listingUrl: LISTING },
+  requestDelayMs: 10_000,
+  refreshMinutes: 360,
+};
+
+const config = () => FLATWHITE_HTML;
 const sitemapConfig = (): WooHtmlStore => ({
-  ...(getStore("flatnwhite") as WooHtmlStore),
+  ...FLATWHITE_HTML,
   discovery: { kind: "sitemap", sitemapUrl: SITEMAP_URL },
 });
 const noDelay = () => Promise.resolve();

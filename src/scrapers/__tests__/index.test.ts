@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { scrapeStore } from "../index";
-import { getStore, type MercadoLibreStore, type TiendanubeStore, type WooApiStore } from "../stores";
-import { fixture, makeFetch } from "./fixture";
+import { getStore, type HolamenuStore, type HtmlCardsStore, type MercadoLibreStore, type TiendanubeStore, type WooApiStore } from "../stores";
+import { fixture, jsonFixture, makeFetch } from "./fixture";
 
 const noDelay = () => Promise.resolve();
 
@@ -51,26 +51,122 @@ describe("scrapeStore", () => {
     expect(rows.find((row) => row.external_id === "CATOBLPR250")?.category).toBe("blend");
   });
 
-  it("dispatches woocommerce-html stores and enriches the rows", async () => {
+  it("dispatches the new tiendanube stores and drops their non-coffee items", async () => {
+    const MISTI = getStore("mistizal") as TiendanubeStore;
+    const card = (name: string, url: string, price: string): string =>
+      `<script type="application/ld+json">${JSON.stringify({
+        "@type": "Product",
+        name,
+        url,
+        weight: { "@type": "QuantitativeValue", unitCode: "KGM", value: "0.28" },
+        offers: { "@type": "Offer", priceCurrency: "ARS", price, url },
+      })}</script>`;
+    const listing = [
+      card(
+        "Brasil - Acaia Natural x 1 kg",
+        "https://mistizalcafe.com/productos/brasil-acaia-natural-x-1-kg-1k27u/",
+        "68000",
+      ),
+      card(
+        "COLECCIÓN Clásica",
+        "https://mistizalcafe.com/productos/coleccion-clasica-qynqg/",
+        "54500",
+      ),
+      card(
+        "Oatly Barista Edition - Leche de Avena 1 lt, Vegana",
+        "https://mistizalcafe.com/productos/oatly-barista-edition-leche-de-avena/",
+        "9500",
+      ),
+    ].join("");
     const fetchFn = makeFetch({
-      ["https://flatnwhite.com/cafe-de-especialidad-flatwhite-argentina/"]: fixture(
-        "flatnwhite-archive.html",
-      ),
-      ["https://flatnwhite.com/cafe-especialidad-etiopia/"]: fixture(
-        "flatnwhite-product-coffee.html",
-      ),
+      [MISTI.source]: listing,
+      [`${MISTI.source}?page=2`]: "<html></html>",
     });
-    const rows = await scrapeStore("flatnwhite", { fetchFn, delayFn: noDelay });
+    const rows = await scrapeStore("mistizal", { fetchFn });
 
     expect(rows).toHaveLength(1);
     expect(rows[0]).toMatchObject({
-      store: "flatnwhite",
+      store: "mistizal",
+      roaster: "Mistizal",
+      name: "Brasil - Acaia Natural x 1 kg",
+      price: 68000,
+      grams: 1000,
+      origin: "Brasil",
+    });
+  });
+
+  it("dispatches flatnwhite through the woocommerce-api adapter and enriches the rows", async () => {
+    const FLAT = getStore("flatnwhite") as WooApiStore;
+    const detail = FLAT.source.split("?")[0];
+    const fetchFn = makeFetch({
+      [FLAT.source]: jsonFixture("flatnwhite-products.json"),
+      [`${detail}/228697`]: jsonFixture("flatnwhite-variation-228697.json"),
+      [`${detail}/228698`]: jsonFixture("flatnwhite-variation-228698.json"),
+    });
+    const rows = await scrapeStore("flatnwhite", { fetchFn });
+
+    expect(rows).toHaveLength(5);
+    expect(rows.every((row) => row.store === "flatnwhite")).toBe(true);
+    expect(rows.every((row) => row.price > 0)).toBe(true);
+    expect(rows.every((row) => row.grams != null)).toBe(true);
+    expect(rows.every((row) => !row.name.includes("flat&white Argentina"))).toBe(true);
+    // Ruanda is out of stock in the fixture, so the Store API adapter drops it.
+    expect(rows.some((row) => row.external_id === "cafe-especialidad-ruanda")).toBe(false);
+
+    const etiopia = rows.find((row) => row.external_id === "cafe-especialidad-etiopia");
+    expect(etiopia).toMatchObject({
+      name: "Café de Especialidad Etiopía",
       origin: "Etiopía",
       category: "single-origin",
-      variety: null,
-      grind: null,
       price: 38000,
       grams: 250,
+    });
+    expect(rows.find((row) => row.grams === 1000)).toMatchObject({
+      price: 88000,
+      name: "Café de Especialidad Colombia Tolima",
+    });
+    // The 350 g box carries its total coffee weight in the API, not its name.
+    expect(rows.find((row) => row.name.startsWith("Box 3 Cafés"))?.grams).toBe(350);
+  });
+
+  it("dispatches the hola-menu store into one row per bag size", async () => {
+    const KISSA = getStore("kissaten") as HolamenuStore;
+    const fetchFn = makeFetch({ [KISSA.source]: fixture("hola-kissaten.html") });
+    const rows = await scrapeStore("kissaten", { fetchFn });
+
+    expect(rows).toHaveLength(15);
+    expect(rows.every((row) => row.store === "kissaten")).toBe(true);
+    expect(rows.find((row) => row.external_id === "sakura-colombia-250")).toMatchObject({
+      price: 29900,
+      grams: 250,
+      origin: "Colombia",
+      category: "single-origin",
+    });
+    expect(rows.find((row) => row.external_id === "sakura-colombia-1000")).toMatchObject({
+      price: 99000,
+      grams: 1000,
+    });
+    expect(rows.every((row) => row.grams != null)).toBe(true);
+  });
+
+  it("dispatches the html-cards store and drops its excluded packs", async () => {
+    const MIEL = getStore("mieltostadores") as HtmlCardsStore;
+    const fetchFn = makeFetch({
+      [MIEL.source]: fixture("miel-cafes.html"),
+      [`${MIEL.source}?page=2`]: fixture("miel-cafes-page2.html"),
+      [`${MIEL.source}?page=3`]: fixture("miel-cafes.html"),
+    });
+    const rows = await scrapeStore("mieltostadores", { fetchFn });
+
+    expect(rows).toHaveLength(6);
+    expect(rows.every((row) => row.external_id.startsWith("pack-degustacion"))).toBe(false);
+    expect(rows.every((row) => row.grams === 250)).toBe(true);
+    expect(rows.find((row) => row.external_id === "burundi-muyinga-ngozi")).toMatchObject({
+      name: "Burundi Muyinga-Ngozi",
+      price: 26500,
+      grams: 250,
+      origin: "Burundi",
+      category: "single-origin",
     });
   });
 

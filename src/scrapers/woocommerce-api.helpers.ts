@@ -41,6 +41,11 @@ function shippingNoteFromDescription(text?: string): string | null {
   return threshold ? `Envío gratis desde $${threshold}` : null;
 }
 
+function productName(config: WooApiStore, product: WooProduct): string {
+  const name = decodeHtmlEntities(product.name ?? "");
+  return config.nameSuffix ? name.replace(config.nameSuffix, "").trim() : name;
+}
+
 function buildRow(
   config: WooApiStore,
   product: WooProduct,
@@ -56,7 +61,7 @@ function buildRow(
   return {
     store: config.id,
     external_id: fields.external_id,
-    name: decodeHtmlEntities(product.name ?? ""),
+    name: productName(config, product),
     url: fields.url,
     roaster: config.roaster,
     price: fields.price,
@@ -162,8 +167,15 @@ function gramsFromWooWeight(weight: unknown): number | null {
   return Math.round(value * 1000);
 }
 
-const WEIGHT_AMOUNT = /(\d+(?:[.,]\d+)?)\s*(kgs?|kilos?|grs?|gramos?|g)\b/gi;
+// Shops that spell the bag size in words need an explicit alias: "Café Kenia
+// x Cuarto" is a quarter kilo, which parseGrams cannot read because it only
+// understands numbers followed by a unit.
+function gramsFromName(config: WooApiStore, name?: string): number | null {
+  if (!name) return null;
+  return config.nameGrams?.find((entry) => entry.pattern.test(name))?.grams ?? null;
+}
 
+const WEIGHT_AMOUNT = /(\d+(?:[.,]\d+)?)\s*(kgs?|kilos?|grs?|gramos?|g)\b/gi;
 function amountToGrams(amount: string, unit: string): number | null {
   const value = Number.parseFloat(amount.replace(",", "."));
   if (!Number.isFinite(value) || value <= 0) return null;
@@ -214,6 +226,7 @@ export function parentRow(config: WooApiStore, product: WooProduct, peso?: WooAt
     gramsFromAttribute(peso) ??
     gramsFromDescription(product.description) ??
     parseGrams(product.name ?? "") ??
+    gramsFromName(config, product.name) ??
     gramsFromWooWeight(product.weight);
 
   return buildRow(config, product, {

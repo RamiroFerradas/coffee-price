@@ -1,0 +1,36 @@
+# Roasters expansion — 5 new stores + flat&white repair
+
+Branch: master · Delivery: single-pr (each task is a work-unit commit) · Test runner: `npm test` (vitest), plus `npx tsc --noEmit` and `npm run lint`
+
+## Specs
+
+S1. `flatnwhite` must scrape again and reach production: the site dropped its WooCommerce JSON-LD and now exposes the WooCommerce Store API, so the store moves from `woocommerce-html` to `woocommerce-api` against category "Café de especialidad" (id 17). Expected rows: 6 (Box 3 Cafés 350 g, Colombia Tolima 1 kg + 250 g, Burundi 250 g, Etiopía 250 g, Ruanda 250 g). Product names lose the `| flat&white Argentina` suffix.
+
+S2. `mistizal` (Mistizal Tostamos Café, https://mistizalcafe.com) as Tiendanube over `/productos/` with query pagination: 4 pages, 32 coffee rows after excluding the two COLECCIÓN subscriptions, the remera and the two Oatly milks. Every bag states its size in the name (`x 250 gr`, `x 500 gr`, `x 1 kg`), and that name wins over the LD shipping weight (0.28 kg for every size).
+
+S3. `caferegistrado` (Café Registrado, https://www.caferegistrado.com) as Tiendanube over `/cafe/` with query pagination: 4 pages, 26 coffee rows, all 250 g. The 12 DRIP BAG products carry no grammage and are excluded.
+
+S4. `perseverancia` (Perseverancia Tostadores, https://perseveranciatostadores.com.ar) as `woocommerce-api` over category "Cafe de origen" (79): 10 rows covering every bag size — 5 × 250 g (`x Cuarto`) and 5 × 1 kg (`x Kilo`). The API ships no weight, so `x Cuarto` needs a store-scoped 250 g alias and `x Kilo` keeps parsing through `parseGrams`.
+
+S5. `kissaten` (Kissaten Tostador, Buenos Aires) has no store of its own; prices live on its hola.menu carta. New `hola-menu` platform reads the "Café en grano" section: 9 coffees × (250 g, 1 kg) = 18 rows from `data-hm-vars` / `data-hm-vprices`.
+
+S6. `mieltostadores` (Miel Tostadores, https://mieltostadores.com) runs a custom Laravel shop. New `html-cards` platform reads `/tienda/cafes`: 6 coffees at their default 250 g price; the two `Pack Degustación` boxes are excluded because their name states 125 g while the box totals 250 g/500 g. The 500 g/1 kg prices only exist behind Livewire `selectOption` calls that 404 on `/livewire/update`, so only the default size is scrapeable.
+
+S7. Every store reaches production with rows; `npm test`, `npx tsc --noEmit` and `npm run lint` stay green, and each new store is covered by a unit test over a committed fixture.
+
+## Tasks
+
+| ID | Spec | Route | Status | Commit |
+|----|------|-------|--------|--------|
+| T1 | S1 | inline | pending | |
+| T2 | S2, S3 | inline | pending | |
+| T3 | S4 | inline | pending | |
+| T4 | S5 | inline | pending | |
+| T5 | S6 | inline | pending | |
+| T6 | S7 | inline | pending | |
+
+## Log
+
+L1 (2026-11-30, user): "mistizal / flatn'white / registrado / kissaten / perseverancia / miel tostadores quiero agregar estos tostadores al scraper, haz el analisis que haga falta. flat white ya loteniamos recuerdo" → "arranca todos, con todas sus dosis de bolsas de cafe. flat white revisa en produccion peor no lo veo que aparzca https://quierocafe.shop/es"
+
+L2: Confirmed in production Supabase: `products` has 0 rows for `flatnwhite` (and 0 for `ruffocoffee`). Live scrape returns 0 rows locally. Root cause: flatnwhite.com was rebuilt — the archive page and the product pages no longer emit Product JSON-LD, so `urlsFromArchive` discovers nothing. The store now serves the WooCommerce Store API with category 17.

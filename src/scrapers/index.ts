@@ -1,6 +1,8 @@
 import type { RawProduct, StoreId } from "@/lib/types";
 import { enrich } from "./enrich";
+import { scrapeHolamenu } from "./holamenu";
 import type { FetchFn } from "./http";
+import { scrapeHtmlCards } from "./htmlcards";
 import { scrapeMercadoLibre } from "./mercadolibre";
 import { scrapeTiendanube } from "./tiendanube";
 import { getStore } from "./stores";
@@ -27,6 +29,12 @@ export async function scrapeStore(id: StoreId, deps: ScrapeDeps = {}): Promise<R
       break;
     case "mercadolibre":
       rows = await scrapeMercadoLibre(config, deps);
+      break;
+    case "hola-menu":
+      rows = await scrapeHolamenu(config, { fetchFn: deps.fetchFn });
+      break;
+    case "html-cards":
+      rows = await scrapeHtmlCards(config, { fetchFn: deps.fetchFn });
       break;
   }
   return rows.map(enrich);

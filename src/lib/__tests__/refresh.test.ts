@@ -26,11 +26,11 @@ describe("dueStores", () => {
 
   it("honours each store's own refreshMinutes", () => {
     const due = dueStores(NOW, {
-      flatnwhite: minutesAgo(90),
+      mieltostadores: minutesAgo(90),
       indigoroasters: minutesAgo(90),
     });
     expect(due.some((store) => store.id === "indigoroasters")).toBe(true);
-    expect(due.some((store) => store.id === "flatnwhite")).toBe(false);
+    expect(due.some((store) => store.id === "mieltostadores")).toBe(false);
   });
 
   it("keeps stores without a last-sync entry alongside due ones", () => {

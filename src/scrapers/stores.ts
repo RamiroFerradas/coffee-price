@@ -19,6 +19,28 @@ export interface WooApiStore extends StoreBase {
   // Coffee-only Store API categories also list a few non-coffee items (milk,
   // syrups); match their url slugs to drop them.
   excludeSlugs?: readonly RegExp[];
+  // Shops that spell the bag size in words instead of numbers ("Café Kenia x
+  // Cuarto"): map the word to its grammage when parseGrams cannot.
+  nameGrams?: readonly { pattern: RegExp; grams: number }[];
+  // Brand suffix repeated in every product name ("... | flat&white Argentina").
+  nameSuffix?: RegExp;
+}
+
+// Kissaten has no store of its own: its bag prices live on its hola.menu
+// carta, a server-rendered menu whose items carry every size in one row.
+export interface HolamenuStore extends StoreBase {
+  platform: "hola-menu";
+  source: string;
+  section: string;
+}
+
+// Shops on a custom stack: one listing page of <article> cards holding the
+// name, the price and the bag size.
+export interface HtmlCardsStore extends StoreBase {
+  platform: "html-cards";
+  source: string;
+  pagination?: { kind: "query"; param: string };
+  excludeSlugs?: readonly RegExp[];
 }
 
 export type WooHtmlDiscovery =
@@ -53,7 +75,13 @@ export interface MercadoLibreStore extends StoreBase {
   fallbackSource?: string;
 }
 
-export type StoreConfig = WooApiStore | WooHtmlStore | TiendanubeStore | MercadoLibreStore;
+export type StoreConfig =
+  | WooApiStore
+  | WooHtmlStore
+  | TiendanubeStore
+  | MercadoLibreStore
+  | HolamenuStore
+  | HtmlCardsStore;
 
 const CAFE_DELIRANTE_EXCLUDES = [
   "Accesorios",
@@ -71,6 +99,13 @@ const COFIJAUS_EXCLUDES = ["Cursos", "Pasteleria", "Box", "Té"] as const;
 // gramsFromDescription reads them from the store's own description.
 const COFIJAUS_GRAMS_OVERRIDES: Readonly<Record<string, number>> = {
   DRIP7: 165,
+};
+
+// The Box 3 Cafés description repeats each coffee's weight after stating the
+// total ("La box incluye 350 g ... Panamá 100 g, Etiopía 125 g y Colombia
+// 125 g"), so the description sum quadruples the real 350 g bag.
+const FLATWHITE_GRAMS_OVERRIDES: Readonly<Record<string, number>> = {
+  "3-cafes-de-especialidad": 350,
 };
 
 export const STORES: readonly StoreConfig[] = [
@@ -109,16 +144,18 @@ export const STORES: readonly StoreConfig[] = [
   },
   {
     id: "flatnwhite",
-    platform: "woocommerce-html",
+    platform: "woocommerce-api",
     roaster: "Flat & White",
     baseUrl: "https://flatnwhite.com",
-    discovery: {
-      kind: "archive",
-      listingUrl: "https://flatnwhite.com/cafe-de-especialidad-flatwhite-argentina/",
-    },
+    // The 2026 redesign dropped the WooCommerce JSON-LD that the HTML scraper
+    // relied on, so the Store API is the only structured source left. Category
+    // 17 is the coffee category: machines, grinders and accessories live in
+    // their own categories.
+    source: "https://flatnwhite.com/wp-json/wc/store/v1/products?per_page=100&category=17",
     shippingPolicy: "Envío gratis desde $90.000",
-    requestDelayMs: 10_000,
-    refreshMinutes: 360,
+    refreshMinutes: 60,
+    nameSuffix: /\s*[|·-]\s*flat\s*&?\s*white.*$/i,
+    gramsOverrides: FLATWHITE_GRAMS_OVERRIDES,
   },
   {
     id: "indigoroasters",
@@ -245,6 +282,67 @@ export const STORES: readonly StoreConfig[] = [
     // ships as 0.5 kg, while "Combo Inicio 500gr" ships as 0.5 kg too), so they
     // cannot be priced per kg reliably.
     excludeSlugs: [/^combo-/],
+  },
+  {
+    id: "mistizal",
+    platform: "tiendanube",
+    roaster: "Mistizal",
+    baseUrl: "https://mistizalcafe.com",
+    source: "https://mistizalcafe.com/productos/",
+    pagination: { kind: "query", param: "page" },
+    refreshMinutes: 60,
+    // /productos/ is the whole catalog: the two COLECCIÓN subscriptions, the
+    // Oatly milks and the "El Café es un Poema" t-shirt sit next to the bags.
+    excludeSlugs: [/^coleccion-/, /^oatly-/, /^remera-/],
+  },
+  {
+    id: "caferegistrado",
+    platform: "tiendanube",
+    roaster: "Café Registrado",
+    baseUrl: "https://www.caferegistrado.com",
+    source: "https://www.caferegistrado.com/cafe/",
+    pagination: { kind: "query", param: "page" },
+    refreshMinutes: 60,
+    // The drip bags are single-serve filters that state no grammage in the
+    // name, in the description or in the LD weight, so they cannot be priced
+    // per kg. Everything else in /cafe/ is a 250 g bag.
+    excludeSlugs: [/^drip-bag-/],
+  },
+  {
+    id: "perseverancia",
+    platform: "woocommerce-api",
+    roaster: "Perseverancia Tostadores",
+    baseUrl: "https://perseveranciatostadores.com.ar",
+    // "Cafe de origen" holds every coffee the shop sells: five quarter-kilo
+    // bags and their 1 kg counterparts.
+    source:
+      "https://perseveranciatostadores.com.ar/wp-json/wc/store/v1/products?per_page=100&category=79",
+    refreshMinutes: 60,
+    // The Store API ships no weight and the names spell the size in words.
+    nameGrams: [{ pattern: /\bcuartos?\b/i, grams: 250 }],
+  },
+  {
+    id: "kissaten",
+    platform: "hola-menu",
+    roaster: "Kissaten Tostador",
+    baseUrl: "https://hola.menu",
+    // Kissaten sells bags over the counter and through its hola.menu carta;
+    // there is no shop of its own.
+    source: "https://hola.menu/kissatentostador",
+    section: "Café en grano",
+    refreshMinutes: 360,
+  },
+  {
+    id: "mieltostadores",
+    platform: "html-cards",
+    roaster: "Miel Tostadores",
+    baseUrl: "https://mieltostadores.com",
+    source: "https://mieltostadores.com/tienda/cafes",
+    pagination: { kind: "query", param: "page" },
+    refreshMinutes: 360,
+    // The degustación boxes state 125 g in the name while the box totals
+    // 250 g/500 g, so the name cannot price them per kg.
+    excludeSlugs: [/^pack-degustacion-/],
   },
   {
     id: "indiosverdes",

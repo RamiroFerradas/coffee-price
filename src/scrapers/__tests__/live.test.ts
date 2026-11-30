@@ -23,10 +23,14 @@ const STORE_IDS: StoreId[] = [
   "puertoblest",
   "ruffocoffee",
   "brunobrown",
+  "mistizal",
+  "caferegistrado",
+  "perseverancia",
+  "kissaten",
+  "mieltostadores",
 ];
 
 const MIN_ROWS: Partial<Record<StoreId, number>> = {
-  flatnwhite: 4,
   republicadelcafe: 4,
   cofijaus: 20,
   johnandjoe: 40,
@@ -42,6 +46,17 @@ const MIN_ROWS: Partial<Record<StoreId, number>> = {
   ruffocoffee: 15,
   // 57 catalog products minus the 3 combos with unreliable grammage.
   brunobrown: 45,
+  // 37 LD products across 4 pages minus the subscriptions, milks and t-shirt.
+  mistizal: 28,
+  // 38 first-page-discounted products minus the 12 drip bags.
+  caferegistrado: 20,
+  // 5 quarter-kilo coffees and their 1 kg counterparts.
+  perseverancia: 10,
+  // 5 coffees in the coffee category; Ruanda and the box rotate out of stock.
+  kissaten: 15,
+  // 6 coffees plus 2 degustación boxes that are excluded.
+  mieltostadores: 6,
+  flatnwhite: 5,
 };
 
 describe.skipIf(!live)("live scrapers", () => {

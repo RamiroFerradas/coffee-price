@@ -581,4 +581,73 @@ describe("scrapeWooApi", () => {
       "cafe-brasil-catuai-amarillo-tostador-ruffo-coffee",
     ]);
   });
+
+  it("reads a word-based bag size through the store name alias", async () => {
+    const perse = getStore("perseverancia") as WooApiStore;
+    const base = {
+      prices: { price: "2400000", currency_minor_unit: 2 },
+      attributes: [],
+      variations: [],
+      weight: "",
+      is_in_stock: true,
+    };
+    const fetchFn = makeFetch({
+      [perse.source]: [
+        {
+          ...base,
+          id: 1,
+          name: "Café Brasil x Cuarto",
+          slug: "cafe-brasil-x-cuarto",
+          sku: "01-1",
+          permalink: "https://perseveranciatostadores.com.ar/producto/cafe-brasil-x-cuarto/",
+        },
+        {
+          ...base,
+          id: 2,
+          name: "Café Brasil x Kilo",
+          slug: "cafe-brasil-x-kilo",
+          sku: "01-2",
+          prices: { price: "4750000", currency_minor_unit: 2 },
+          permalink: "https://perseveranciatostadores.com.ar/producto/cafe-brasil-x-kilo/",
+        },
+      ],
+    });
+    const rows = await scrapeWooApi(perse, { fetchFn });
+
+    expect(rows.find((row) => row.external_id === "01-1")).toMatchObject({
+      grams: 250,
+      price: 24000,
+    });
+    expect(rows.find((row) => row.external_id === "01-2")).toMatchObject({
+      grams: 1000,
+      price: 47500,
+    });
+  });
+
+  it("strips the brand suffix configured for the store", async () => {
+    const flat = getStore("flatnwhite") as WooApiStore;
+    const fetchFn = makeFetch({
+      [flat.source]: [
+        {
+          id: 1,
+          name: "Café de Especialidad Ruanda | flat&#038;white Argentina",
+          slug: "cafe-especialidad-ruanda",
+          permalink: "https://flatnwhite.com/cafe-especialidad-ruanda/",
+          prices: { price: "3100000", currency_minor_unit: 2 },
+          attributes: [],
+          variations: [],
+          weight: "0.25",
+          is_in_stock: true,
+        },
+      ],
+    });
+    const rows = await scrapeWooApi(flat, { fetchFn });
+
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({
+      name: "Café de Especialidad Ruanda",
+      grams: 250,
+      price: 31000,
+    });
+  });
 });

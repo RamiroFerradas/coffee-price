@@ -11,6 +11,7 @@ export const ORIGINS: ReadonlyArray<readonly [string, string]> = [
   ["rwanda", "Ruanda"],
   ["peru", "Perú"],
   ["bolivia", "Bolivia"],
+  ["burundi", "Burundi"],
   ["mexico", "México"],
   ["honduras", "Honduras"],
   ["sumatra", "Sumatra"],

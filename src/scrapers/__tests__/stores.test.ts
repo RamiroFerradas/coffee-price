@@ -8,6 +8,7 @@ describe("STORES registry", () => {
       "brunobrown",
       "bunatostadores",
       "cafedelirante",
+      "caferegistrado",
       "chiquitito",
       "cofijaus",
       "drupa",
@@ -17,8 +18,12 @@ describe("STORES registry", () => {
       "indiosverdes",
       "johnandjoe",
       "kapselmaker",
+      "kissaten",
+      "mieltostadores",
+      "mistizal",
       "modobarista",
       "momotostadores",
+      "perseverancia",
       "puertoblest",
       "republicadelcafe",
       "ruffocoffee",
@@ -108,22 +113,74 @@ describe("STORES registry", () => {
     }
   });
 
-  it("configures flatnwhite as woocommerce-html scoped to the coffee archive", () => {
+  it("configures flatnwhite as woocommerce-api scoped to the coffee category", () => {
     const store = getStore("flatnwhite");
-    expect(store.platform).toBe("woocommerce-html");
+    expect(store.platform).toBe("woocommerce-api");
     expect(store).toMatchObject({
       roaster: "Flat & White",
       baseUrl: "https://flatnwhite.com",
-      refreshMinutes: 360,
-      discovery: {
-        kind: "archive",
-        listingUrl: "https://flatnwhite.com/cafe-de-especialidad-flatwhite-argentina/",
-      },
+      refreshMinutes: 60,
+      source: "https://flatnwhite.com/wp-json/wc/store/v1/products?per_page=100&category=17",
     });
-    if (store.platform === "woocommerce-html") {
-      // robots.txt: User-agent: * / Crawl-delay: 10
-      expect(store.requestDelayMs).toBeGreaterThanOrEqual(10_000);
+  });
+
+  it("configures the new tiendanube stores scoped to their coffee catalog", () => {
+    expect(getStore("mistizal")).toMatchObject({
+      platform: "tiendanube",
+      baseUrl: "https://mistizalcafe.com",
+      source: "https://mistizalcafe.com/productos/",
+      pagination: { kind: "query", param: "page" },
+    });
+    expect(getStore("caferegistrado")).toMatchObject({
+      platform: "tiendanube",
+      baseUrl: "https://www.caferegistrado.com",
+      source: "https://www.caferegistrado.com/cafe/",
+      pagination: { kind: "query", param: "page" },
+    });
+
+    const mistizal = getStore("mistizal");
+    if (mistizal.platform !== "tiendanube") throw new Error("mistizal must be tiendanube");
+    for (const slug of ["coleccion-clasica-qynqg", "remera-el-cafe-es-un-poema", "oatly-barista-edition-leche-de-avena"]) {
+      expect(mistizal.excludeSlugs?.some((pattern) => pattern.test(slug))).toBe(true);
     }
+    for (const slug of ["brasil-acaia-natural-x-1-kg-1k27u", "recarga-blend-italo-disco-x-250-gr"]) {
+      expect(mistizal.excludeSlugs?.some((pattern) => pattern.test(slug))).toBe(false);
+    }
+
+    const registrado = getStore("caferegistrado");
+    if (registrado.platform !== "tiendanube") throw new Error("caferegistrado must be tiendanube");
+    expect(registrado.excludeSlugs?.some((pattern) => pattern.test("drip-bag-classico"))).toBe(true);
+    expect(registrado.excludeSlugs?.some((pattern) => pattern.test("cafe-samba-brasil-250gr"))).toBe(false);
+  });
+
+  it("configures perseverancia with the word-based grammage alias", () => {
+    const store = getStore("perseverancia");
+    expect(store.platform).toBe("woocommerce-api");
+    expect(store).toMatchObject({
+      baseUrl: "https://perseveranciatostadores.com.ar",
+      source:
+        "https://perseveranciatostadores.com.ar/wp-json/wc/store/v1/products?per_page=100&category=79",
+    });
+    if (store.platform !== "woocommerce-api") throw new Error("perseverancia must be woocommerce-api");
+    expect(store.nameGrams).toHaveLength(1);
+    const alias = store.nameGrams?.[0];
+    expect(alias?.pattern.test("Café Kenia x Cuarto")).toBe(true);
+    expect(alias?.pattern.test("Café Kenia x Kilo")).toBe(false);
+    expect(alias?.grams).toBe(250);
+  });
+
+  it("configures the stores that sell outside a standard platform", () => {
+    expect(getStore("kissaten")).toMatchObject({
+      platform: "hola-menu",
+      roaster: "Kissaten Tostador",
+      source: "https://hola.menu/kissatentostador",
+      section: "Café en grano",
+    });
+    expect(getStore("mieltostadores")).toMatchObject({
+      platform: "html-cards",
+      roaster: "Miel Tostadores",
+      source: "https://mieltostadores.com/tienda/cafes",
+    });
   });
 
   it("configures the tiendanube stores with their pagination styles", () => {
