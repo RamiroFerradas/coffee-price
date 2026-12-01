@@ -26,8 +26,8 @@ S8. `npm test`, `npx tsc --noEmit` and `npm run lint` stay green after every tas
 
 | ID | Spec | Route | Status | Commit |
 |----|------|-------|--------|--------|
-| T1 | S1 | inline | pending | |
-| T2 | S2 | inline | pending | |
+| T1 | S1 | inline | done | 1351a51 |
+| T2 | S2 | inline | done | abc46b6 |
 | T3 | S3 | inline | pending | |
 | T4 | S4 | inline | pending | |
 | T5 | S5, S6 | inline | pending | |
