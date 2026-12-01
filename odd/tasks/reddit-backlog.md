@@ -28,11 +28,11 @@ S8. `npm test`, `npx tsc --noEmit` and `npm run lint` stay green after every tas
 |----|------|-------|--------|--------|
 | T1 | S1 | inline | done | 1351a51 |
 | T2 | S2 | inline | done | abc46b6 |
-| T3 | S3 | inline | pending | |
-| T4 | S4 | inline | pending | |
-| T5 | S5, S6 | inline | pending | |
-| T6 | S7 | inline | pending | |
-| T7 | S8 | inline | pending | |
+| T3 | S3 | inline | done | ad0c582 |
+| T4 | S4 | inline | done | 99b1e1a |
+| T5 | S5, S6 | inline | done | e9b65f6 |
+| T6 | S7 | inline | done | 50e629a |
+| T7 | S8 | inline | done | final run on this branch |
 
 ## Log
 
@@ -43,3 +43,9 @@ L2: Item 5 of the backlog ("calculador de envío por CP") is split: the part tha
 L3: El Club del Café publishes `schema.org/ProductGroup` with `hasVariant` (size, `weight.value` in GRM, `offers.price`, `offers.availability`) plus per-region `shippingDetails.shippingRate`. That makes the store scrapeable today without waiting for the feed they offered, and it is the one store where a real shipping rate could be wired later.
 
 L4: `KC=F` resolves on Yahoo Finance (`query1.finance.yahoo.com/v8/finance/chart/KC=F`, currency `USX` = cents per pound). Stooq's `kc.f` returns 404, so Yahoo is the source.
+
+L5: The thread's own number for KC is wrong and the panel must not repeat it: 624 cents per pound is 6.24 **USD per pound**, which is 13.76 USD per kilogram (a pound is 0.4536 kg). Reading it as 6.24 "per kilo" understates the price by a factor of 2.2. `centsPerPoundToUsdPerKg` is pinned by a test stating that conversion.
+
+L6: Deliberate scope change on S2: the gram chips row lost its horizontal scroll and now wraps, because the "Más medidas" expander has to stay reachable on a phone. Old `?grams=450` still resolves to 500 g; `?grams=1250` stays exact.
+
+L7: Alerts are inert until two owner steps happen, both outside the repo: apply `supabase/migrations/0002_price_alerts.sql` to the project, and set `RESEND_API_KEY` + `ALERTS_FROM`. Until then `/api/alerts` answers `503 email_not_configured` and the page says so, which is the honest state rather than a form that silently swallows addresses.

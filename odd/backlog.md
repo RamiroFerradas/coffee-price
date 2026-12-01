@@ -19,6 +19,20 @@ Quotes are verbatim from Reddit (Spanish, as written); the rest of the document 
 Thread participants with substantive feedback: u/Neat-Practice-4378, u/GastonGC
 (two rounds), u/ElClubDelCafeArg, u/No_Belt_3216.
 
+## Status
+
+Plan and commits: `odd/tasks/reddit-backlog.md`.
+
+| # | Item | Status |
+|---|---|---|
+| 1 | Language switch | Done — `1351a51` |
+| 2 | Weight filter: range chip + expander | Done — `abc46b6` |
+| 3 | Free-shipping threshold | Done — `99b1e1a` |
+| 4 | El Club del Café | Done — `ad0c582` (24 rows live) |
+| 5 | Shipping calculator by postal code | **Not built** — needs a per-store rate API that does not exist; the gap/threshold part landed in #3 |
+| 6 | Email for real price drops | Done — `e9b65f6` (needs the migration + Resend keys to go live) |
+| 7 | KC futures reference | Done — `50e629a` |
+
 ---
 
 ## P1 — Fixes and cheap wins
