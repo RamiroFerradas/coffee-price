@@ -7,6 +7,11 @@ export interface StoreBase {
   refreshMinutes: number;
   excludeCategories?: readonly string[];
   shippingPolicy?: string;
+  /**
+   * Spend in ARS that unlocks free shipping. Only set it when one number holds
+   * for the whole country: a CABA/interior split cannot become a single gap.
+   */
+  freeShippingFrom?: number;
   installmentsPolicy?: string;
 }
 
@@ -75,13 +80,25 @@ export interface MercadoLibreStore extends StoreBase {
   fallbackSource?: string;
 }
 
+// Shops that publish `schema.org/ProductGroup`: one page per coffee, one
+// `hasVariant` per bag size with its own weight, price and availability.
+export interface ProductGroupStore extends StoreBase {
+  platform: "product-group-jsonld";
+  source: string;
+  /** URL prefix that identifies a product page on the listing. */
+  productPath: string;
+  excludeSlugs?: readonly RegExp[];
+  requestDelayMs?: number;
+}
+
 export type StoreConfig =
   | WooApiStore
   | WooHtmlStore
   | TiendanubeStore
   | MercadoLibreStore
   | HolamenuStore
-  | HtmlCardsStore;
+  | HtmlCardsStore
+  | ProductGroupStore;
 
 const CAFE_DELIRANTE_EXCLUDES = [
   "Accesorios",
@@ -138,6 +155,7 @@ export const STORES: readonly StoreConfig[] = [
     source: "https://ruffocoffee.com/wp-json/wc/store/v1/products?per_page=100&category=566",
     refreshMinutes: 60,
     shippingPolicy: "Envío gratis desde $150.000",
+    freeShippingFrom: 150000,
     installmentsPolicy: "3 cuotas sin interés",
     // The coffee category also lists an oat milk.
     excludeSlugs: [/^leche-/],
@@ -153,6 +171,7 @@ export const STORES: readonly StoreConfig[] = [
     // their own categories.
     source: "https://flatnwhite.com/wp-json/wc/store/v1/products?per_page=100&category=17",
     shippingPolicy: "Envío gratis desde $90.000",
+    freeShippingFrom: 90000,
     refreshMinutes: 60,
     nameSuffix: /\s*[|·-]\s*flat\s*&?\s*white.*$/i,
     gramsOverrides: FLATWHITE_GRAMS_OVERRIDES,
@@ -175,6 +194,7 @@ export const STORES: readonly StoreConfig[] = [
     source: "https://www.momotostadores.com/productos/",
     pagination: { kind: "path" },
     shippingPolicy: "Envío gratis desde $77.000",
+    freeShippingFrom: 77000,
     installmentsPolicy: "3 cuotas sin interés",
     refreshMinutes: 60,
   },
@@ -206,6 +226,7 @@ export const STORES: readonly StoreConfig[] = [
     pagination: { kind: "query", param: "page" },
     gramsFromSku: /(125|250|500)$/,
     shippingPolicy: "Envío gratis desde $150.000",
+    freeShippingFrom: 150000,
     refreshMinutes: 60,
   },
   {
@@ -276,6 +297,7 @@ export const STORES: readonly StoreConfig[] = [
     source: "https://www.brunobrowncafebsas.com.ar/productos/",
     pagination: { kind: "query", param: "page" },
     shippingPolicy: "Envío gratis desde $99.999",
+    freeShippingFrom: 99999,
     refreshMinutes: 60,
     // The combos state the bag size in the name but their JSON-LD weight is
     // neither the bag size nor the box total ("Combo Inicio 250gr" = 2 x 250 g
@@ -363,6 +385,19 @@ export const STORES: readonly StoreConfig[] = [
     source: "https://www.mercadolibre.com.ar/pagina/tiendafundador",
     refreshMinutes: 360,
     requestDelayMs: 3000,
+  },
+  {
+    id: "elclubdelcafe",
+    platform: "product-group-jsonld",
+    roaster: "El Club del Café",
+    baseUrl: "https://elclubdelcafe.com.ar",
+    source: "https://elclubdelcafe.com.ar/cafe/",
+    productPath: "/productos/",
+    refreshMinutes: 60,
+    requestDelayMs: 800,
+    // A combo mixes bags of different sizes in one price, so it has no single
+    // grammage to compare per kg.
+    excludeSlugs: [/^combo-/],
   },
 ];
 

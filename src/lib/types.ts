@@ -20,7 +20,8 @@ export type StoreId =
   | "caferegistrado"
   | "perseverancia"
   | "kissaten"
-  | "mieltostadores";
+  | "mieltostadores"
+  | "elclubdelcafe";
 
 export interface Product {
   id: string;

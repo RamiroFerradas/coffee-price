@@ -12,6 +12,7 @@ describe("STORES registry", () => {
       "chiquitito",
       "cofijaus",
       "drupa",
+      "elclubdelcafe",
       "flatnwhite",
       "fuegotostadores",
       "indigoroasters",
@@ -181,6 +182,23 @@ describe("STORES registry", () => {
       roaster: "Miel Tostadores",
       source: "https://mieltostadores.com/tienda/cafes",
     });
+  });
+
+  it("configures elclubdelcafe as a ProductGroup JSON-LD store", () => {
+    const store = getStore("elclubdelcafe");
+    expect(store).toMatchObject({
+      platform: "product-group-jsonld",
+      roaster: "El Club del Café",
+      baseUrl: "https://elclubdelcafe.com.ar",
+      source: "https://elclubdelcafe.com.ar/cafe/",
+      productPath: "/productos/",
+      refreshMinutes: 60,
+    });
+    if (store.platform !== "product-group-jsonld") {
+      throw new Error("elclubdelcafe must be product-group-jsonld");
+    }
+    expect(store.excludeSlugs?.some((pattern) => pattern.test("combo-premium"))).toBe(true);
+    expect(store.excludeSlugs?.some((pattern) => pattern.test("cafe-brasil-honey"))).toBe(false);
   });
 
   it("configures the tiendanube stores with their pagination styles", () => {
@@ -355,6 +373,19 @@ describe("STORES registry", () => {
     expect(getStore("kapselmaker")).toMatchObject({
       installmentsPolicy: "3 cuotas sin interés desde $160.000",
     });
+  });
+
+  it("exposes a numeric free-shipping threshold only where one number covers the country", () => {
+    expect(getStore("ruffocoffee").freeShippingFrom).toBe(150000);
+    expect(getStore("flatnwhite").freeShippingFrom).toBe(90000);
+    expect(getStore("momotostadores").freeShippingFrom).toBe(77000);
+    expect(getStore("modobarista").freeShippingFrom).toBe(150000);
+    expect(getStore("brunobrown").freeShippingFrom).toBe(99999);
+    // Two tiers (CABA/GBA vs interior) cannot collapse into one gap.
+    expect(getStore("johnandjoe").freeShippingFrom).toBeUndefined();
+    // "Envíos gratis en 48 hs" is a timing promise, not a spend threshold.
+    expect(getStore("indigoroasters").freeShippingFrom).toBeUndefined();
+    expect(getStore("cafedelirante").freeShippingFrom).toBeUndefined();
   });
 
   it("leaves stores without a published policy unconfigured", () => {

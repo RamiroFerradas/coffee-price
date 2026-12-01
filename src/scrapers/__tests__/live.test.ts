@@ -28,6 +28,7 @@ const STORE_IDS: StoreId[] = [
   "perseverancia",
   "kissaten",
   "mieltostadores",
+  "elclubdelcafe",
 ];
 
 const MIN_ROWS: Partial<Record<StoreId, number>> = {
@@ -57,6 +58,8 @@ const MIN_ROWS: Partial<Record<StoreId, number>> = {
   // 6 coffees plus 2 degustación boxes that are excluded.
   mieltostadores: 6,
   flatnwhite: 5,
+  // 8 single-origin coffees x 3 bag sizes (250 g, 500 g, 1 kg), combos excluded.
+  elclubdelcafe: 20,
 };
 
 describe.skipIf(!live)("live scrapers", () => {

@@ -4,6 +4,7 @@ import { scrapeHolamenu } from "./holamenu";
 import type { FetchFn } from "./http";
 import { scrapeHtmlCards } from "./htmlcards";
 import { scrapeMercadoLibre } from "./mercadolibre";
+import { scrapeProductGroupJsonLd } from "./product-group-jsonld";
 import { scrapeTiendanube } from "./tiendanube";
 import { getStore } from "./stores";
 import { scrapeWooApi } from "./woocommerce-api";
@@ -35,6 +36,9 @@ export async function scrapeStore(id: StoreId, deps: ScrapeDeps = {}): Promise<R
       break;
     case "html-cards":
       rows = await scrapeHtmlCards(config, { fetchFn: deps.fetchFn });
+      break;
+    case "product-group-jsonld":
+      rows = await scrapeProductGroupJsonLd(config, { fetchFn: deps.fetchFn });
       break;
   }
   return rows.map(enrich);
