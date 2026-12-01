@@ -48,6 +48,11 @@ export interface Dictionary {
       terms: string;
     };
   };
+  localeSwitch: {
+    label: string;
+    es: string;
+    en: string;
+  };
   trust: {
     about: TrustPageContent;
     contact: TrustPageContent;

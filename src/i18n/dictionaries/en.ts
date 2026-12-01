@@ -51,6 +51,11 @@ export const en: Dictionary = {
       terms: "Terms",
     },
   },
+  localeSwitch: {
+    label: "Language",
+    es: "ES",
+    en: "EN",
+  },
   trust: {
     about: {
       metaTitle: "About Quiero Café — Independent specialty coffee comparator",

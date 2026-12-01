@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { getCatalog, getCatalogMeta } from "@/lib/catalog";
 import { Catalog } from "@/components/catalog";
+import { LocaleSwitch } from "@/components/locale-switch";
 import { SiteFooter } from "@/components/site-footer";
 import { STORES } from "@/scrapers/stores";
 import { isLocale, locales, type Locale } from "@/i18n/config";
@@ -112,9 +113,12 @@ export default async function LocalePage({ params }: PageProps<"/[locale]">) {
       <header className="border-b border-line">
         <Ticker roasterCount={roasterCount} dict={dict} />
         <div className="mx-auto w-full max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
-          <p className="text-xs font-bold uppercase tracking-[0.3em] text-accent">
-            {dict.hero.eyebrow}
-          </p>
+          <div className="mb-6 flex items-start justify-between gap-4">
+            <p className="text-xs font-bold uppercase tracking-[0.3em] text-accent">
+              {dict.hero.eyebrow}
+            </p>
+            <LocaleSwitch locale={locale} t={dict.localeSwitch} />
+          </div>
           <h1 className="mt-4 font-display text-5xl font-black uppercase leading-[0.92] tracking-[-0.035em] text-foreground sm:text-7xl lg:text-8xl">
             Quiero{" "}
             <span className="text-accent inline-block bg-linear-to-r from-accent to-accent-strong bg-clip-text text-transparent">

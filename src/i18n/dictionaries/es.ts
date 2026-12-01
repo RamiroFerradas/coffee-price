@@ -51,6 +51,11 @@ export const es: Dictionary = {
       terms: "Términos",
     },
   },
+  localeSwitch: {
+    label: "Idioma",
+    es: "ES",
+    en: "EN",
+  },
   trust: {
     about: {
       metaTitle:
