@@ -11,6 +11,7 @@ import type { StoreId } from "./types";
  */
 
 export const SCRAPE_ALL_PATH = "/api/scrape-all";
+export const ALERTS_RUN_PATH = "/api/alerts/run";
 
 export interface CronEnv {
   URL?: string;
@@ -145,6 +146,38 @@ export async function handleScrapeDaily(
     );
   } catch (error) {
     console.error(`[scrape-daily] POST ${SCRAPE_ALL_PATH} failed: ${failure(error)}`);
+    return json({ ok: false, error: failure(error) }, 502);
+  }
+}
+
+/**
+ * Scheduled function body: runs the price-drop notifications right after the
+ * daily scrape, so the emails quote the prices that were just collected.
+ */
+export async function handleAlertsDaily(
+  env: CronEnv,
+  fetchFn: CronFetch = fetch,
+): Promise<Response> {
+  const secret = env.CRON_SECRET;
+  if (!secret) {
+    return json({ ok: false, error: "CRON_SECRET is not set on the server." }, 500);
+  }
+
+  const baseUrl = siteBaseUrl(env);
+  if (!baseUrl) {
+    return json({ ok: false, error: "Site URL is not available." }, 500);
+  }
+
+  try {
+    const response = await fetchFn(`${baseUrl}${ALERTS_RUN_PATH}`, {
+      method: "POST",
+      headers: { "x-cron-secret": secret },
+    });
+    const body = await response.text();
+    console.log(`[alerts-daily] POST ${ALERTS_RUN_PATH} -> ${response.status} ${body.slice(0, 200)}`);
+    return json({ ok: response.ok, status: response.status }, response.ok ? 200 : 502);
+  } catch (error) {
+    console.error(`[alerts-daily] POST ${ALERTS_RUN_PATH} failed: ${failure(error)}`);
     return json({ ok: false, error: failure(error) }, 502);
   }
 }

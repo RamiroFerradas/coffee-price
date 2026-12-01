@@ -9,6 +9,7 @@ export function SiteFooter({ locale }: { locale: Locale }) {
 
   const links = [
     { href: `/${locale}/about`, label: footer.links.about },
+    { href: `/${locale}/alertas`, label: footer.links.alerts },
     { href: `/${locale}/contact`, label: footer.links.contact },
     { href: `/${locale}/privacy`, label: footer.links.privacy },
     { href: `/${locale}/terms`, label: footer.links.terms },

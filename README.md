@@ -21,7 +21,8 @@ npm run build
 
 ## Supabase migration
 
-Apply the schema in `supabase/migrations/0001_init.sql` with either:
+Apply the schema in `supabase/migrations/0001_init.sql` and
+`supabase/migrations/0002_price_alerts.sql` with either:
 
 ```bash
 # Supabase CLI (from the repo root, after `supabase link`)
@@ -31,6 +32,7 @@ supabase db push
 ```bash
 # or plain psql
 psql "$SUPABASE_DB_URL" -f supabase/migrations/0001_init.sql
+psql "$SUPABASE_DB_URL" -f supabase/migrations/0002_price_alerts.sql
 ```
 
 ## Environment variables
@@ -40,11 +42,13 @@ psql "$SUPABASE_DB_URL" -f supabase/migrations/0001_init.sql
 | `SUPABASE_URL` | Supabase → Settings → API → Project URL | Supabase project endpoint used by the server client |
 | `SUPABASE_SERVICE_ROLE_KEY` | Supabase → Settings → API → service_role key | Server-only key that bypasses RLS for scraper writes |
 | `CRON_SECRET` | You generate it | Shared secret the cron (Netlify scheduled function or manual/external trigger) must present to trigger scraping |
+| `RESEND_API_KEY` | Resend → API Keys | Sends the price-alert confirmation and notification emails. Without it `/api/alerts` answers `503` instead of storing an address it cannot confirm |
+| `ALERTS_FROM` | You choose it | `From` header for alert emails, e.g. `Quiero Café <alertas@quierocafe.shop>`; the domain must be verified in Resend |
 
 ## Deploy
 
 1. **Supabase**: create a free project → SQL Editor → paste `supabase/migrations/0001_init.sql` → run. Copy the Project URL and the `service_role` key (Settings → API).
-2. **Netlify**: connect the repo → Netlify detects Next.js and uses the Next.js Runtime automatically (`netlify.toml` pins Node 24, build command, and publish dir) → set `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `CRON_SECRET` (generate a random string) → deploy.
+2. **Netlify**: connect the repo → Netlify detects Next.js and uses the Next.js Runtime automatically (`netlify.toml` pins Node 24, build command, and publish dir) → set `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `CRON_SECRET` (generate a random string) and, for price alerts, `RESEND_API_KEY` + `ALERTS_FROM` → deploy.
 3. **Domain**: add `quierocafe.shop` (and `www`) to the site, then point the DNS records at Netlify from the registrar (Hostinger). Netlify provisions TLS automatically once DNS resolves.
 4. **First sync** (the UI stays in its empty state until this runs):
 
@@ -67,18 +71,28 @@ psql "$SUPABASE_DB_URL" -f supabase/migrations/0001_init.sql
    - Schedule: every hour (custom `0 * * * *`)
 
    The endpoint scrapes only stores that are due (all refresh every 60 min except flatnwhite, every 6 h) and revalidates the cached catalog via `revalidateTag`. It stays well inside the 60s limit because it skips stores that are not due.
+7. **Price alerts**: `netlify/functions/alerts-daily.mts` runs at 15:30 UTC, after the scrape, and POSTs `/api/alerts/run` with the cron secret. It mails every confirmed subscription whose target price was met and re-mails the same one at most every 7 days:
+   - `/alertas` collects email + roaster (optional) + maximum price per kilo
+   - the subscription only becomes active when the visitor clicks the confirmation link
+   - every email carries an unsubscribe link, and an invalid or reused token lands back on `/alertas` with a message
 
 ## Project structure
 
 ```
 supabase/migrations/0001_init.sql  products table, indexes, RLS public read
+supabase/migrations/0002_price_alerts.sql  price_alerts table (service-role only)
 src/
   app/
     api/scrape/route.ts   cron endpoint: auth → runScrape → revalidateTag('products')
-    layout.tsx, page.tsx  metadata (es-AR) + Suspense-wrapped catalog
+    api/alerts/route.ts   POST subscribe: validate → store → confirmation email
+    api/alerts/{confirm,unsubscribe,run}/route.ts  double opt-in, opt-out, daily send
+    [locale]/page.tsx     metadata (es-AR) + Suspense-wrapped catalog
+    [locale]/alertas/page.tsx  price-alert form + confirmation states
   components/
     catalog.tsx           client: filters, sort, URL sync, grid, empty states
-    product-card.tsx      price + price/kg + direct link to the store
+    product-card.tsx      price + price/kg + free-shipping gap + store link
+    locale-switch.tsx     ES/EN switch, persists NEXT_LOCALE
+    alert-form.tsx        client form for /alertas
     updated-badge.tsx     "Actualizado hace X min"
   lib/
     types.ts              Product / RawProduct / StoreId
@@ -88,15 +102,19 @@ src/
     persistence.ts        toRow, syncStore (upsert-then-prune)
     run-scrape.ts         orchestration, per-store error isolation, 250s budget
     filter-catalog.ts     filter/sort/URL-serialization pure logic
-    format.ts             ARS currency, relative time (es-AR)
+    format.ts             ARS currency, gram chips, relative time (es-AR)
+    shipping.ts           free-shipping gap from the store threshold
+    alerts.ts             email/target validation + alert↔product matching
+    email.ts              Resend sender (503 when unconfigured)
     normalize.ts          parseGrams, parseArsPrice, pricePerKg
   scrapers/
-    stores.ts             registry: 17 stores, source URLs, refresh intervals
+    stores.ts             registry: 23 stores, source URLs, refresh intervals
     http.ts               fetch wrapper: browser UA, timeout, retries, delay
     woocommerce-api.ts    Café Delirante, Cofi Jaus, Ruffo Coffee (Woo Store API)
     woocommerce-html.ts   Flat&White (product sitemap + JSON-LD; robots-safe)
     tiendanube.ts         Indigo, Momo, Buna, Fuego, Modo Barista, Kapselmaker, John & Joe, República del Café, Puerto Blest, Bruno Brown (listing JSON-LD + pagination)
     mercadolibre.ts       Café Indios Verdes, Drupa (card HTML, Googlebot UA)
+    product-group-jsonld.ts  El Club del Café (schema.org/ProductGroup variants)
     enrich.ts             origin/variety/category/grind/equipment heuristics
     index.ts              scrapeStore(id) dispatcher
     __fixtures__/         real payload excerpts powering the offline tests
@@ -105,6 +123,7 @@ netlify.toml              build command, publish dir, Node 24
 netlify/functions/
   scrape-daily.mts        scheduled function (14:00 UTC) -> background trigger
   scrape-all.mts          background function: one /api/scrape?store= per store
+  alerts-daily.mts        scheduled function (15:30 UTC) -> /api/alerts/run
 vitest.config.ts          node environment, src/**/*.test.ts
 ```
 

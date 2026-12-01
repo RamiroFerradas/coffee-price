@@ -43,6 +43,7 @@ export interface Dictionary {
     disclaimer: string;
     links: {
       about: string;
+      alerts: string;
       contact: string;
       privacy: string;
       terms: string;
@@ -52,6 +53,39 @@ export interface Dictionary {
     label: string;
     es: string;
     en: string;
+  };
+  alerts: {
+    metaTitle: string;
+    metaDescription: string;
+    title: string;
+    intro: string;
+    form: {
+      email: string;
+      emailPlaceholder: string;
+      roaster: string;
+      anyRoaster: string;
+      target: string;
+      targetHint: string;
+      submit: string;
+      sending: string;
+      success: string;
+      error: string;
+      invalidEmail: string;
+      invalidTarget: string;
+      notConfigured: string;
+    };
+    states: {
+      confirmado: string;
+      baja: string;
+      invalido: string;
+      error: string;
+    };
+    note: string;
+    unsubscribeLabel: string;
+    confirmSubject: string;
+    confirmBody: (url: string, target: number) => string;
+    notifySubject: (product: string) => string;
+    notifyBody: (product: string, perKg: string, url: string) => string;
   };
   trust: {
     about: TrustPageContent;

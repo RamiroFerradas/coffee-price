@@ -6,11 +6,11 @@ describe("sitemap", () => {
   it("lists every localized route once", () => {
     const entries = sitemap();
 
-    expect(entries).toHaveLength(10);
+    expect(entries).toHaveLength(12);
 
     const urls = entries.map((entry) => entry.url);
     for (const locale of ["es", "en"]) {
-      for (const path of ["", "about", "contact", "privacy", "terms"]) {
+      for (const path of ["", "about", "alertas", "contact", "privacy", "terms"]) {
         const suffix = path ? `/${path}` : "";
         expect(urls).toContain(`${SITE_URL}/${locale}${suffix}`);
       }

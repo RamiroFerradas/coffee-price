@@ -46,6 +46,7 @@ export const en: Dictionary = {
       "Quiero Café does not sell coffee or process payments. We show public prices from third-party stores, and every purchase link takes you to the roaster's own store.",
     links: {
       about: "About",
+      alerts: "Price alerts",
       contact: "Contact",
       privacy: "Privacy",
       terms: "Terms",
@@ -55,6 +56,43 @@ export const en: Dictionary = {
     label: "Language",
     es: "ES",
     en: "EN",
+  },
+  alerts: {
+    metaTitle: "Price alerts — Quiero Café",
+    metaDescription:
+      "We email you when a coffee's price per kilo drops below the price you picked. No spam: only the drop you asked for.",
+    title: "Price alerts",
+    intro:
+      "Pick what you want to pay per kilo and we email you when an offer shows up below that price. One email per drop, nothing else.",
+    form: {
+      email: "Your email",
+      emailPlaceholder: "you@example.com",
+      roaster: "Roaster",
+      anyRoaster: "Any roaster",
+      target: "Maximum price per kilo",
+      targetHint: "In pesos, per kilo. Example: 45000",
+      submit: "Notify me",
+      sending: "Sending…",
+      success: "Done. We sent you an email to confirm the subscription.",
+      error: "We could not save the subscription. Try again in a moment.",
+      invalidEmail: "Check the email address: it does not look valid.",
+      invalidTarget: "Check the price: it must be a number above zero.",
+      notConfigured:
+        "Alerts are not enabled on this deployment yet. Reach us through the contact page.",
+    },
+    states: {
+      confirmado: "Subscription confirmed. We will email you when it drops.",
+      baja: "Done, that alert will not email you again.",
+      invalido: "The link is not valid or was already used.",
+      error: "Something went wrong. Try again in a moment.",
+    },
+    note: "We store only your email, the roaster and the price you picked. You can unsubscribe from any email we send.",
+    unsubscribeLabel: "Unsubscribe from this alert",
+    confirmSubject: "Confirm your price alert",
+    confirmBody: (url, target) =>
+      `Confirm your alert so we can email you when the price per kilo drops below ${target} pesos: ${url}`,
+    notifySubject: (product) => `Price drop: ${product}`,
+    notifyBody: (product, perKg, url) => `${product} is at ${perKg} per kilo. See the offer: ${url}`,
   },
   trust: {
     about: {
@@ -115,16 +153,24 @@ export const en: Dictionary = {
     privacy: {
       metaTitle: "Privacy — Quiero Café",
       metaDescription:
-        "What data Quiero Café uses: no accounts or payments, a functional language cookie, Vercel technical logs, and the public catalog on Supabase.",
+        "What data Quiero Café uses: a functional language cookie, price alerts with double opt-in, Vercel technical logs, and the public catalog on Supabase.",
       title: "Privacy",
       intro:
-        "Quiero Café does not ask for personal data and has no accounts, cart, checkout or payments. This page explains what technical information keeps the site running.",
+        "Quiero Café does not ask for personal data and has no accounts, cart, checkout or payments. The one exception is the price alert, which is optional and can be cancelled at any time.",
       sections: [
         {
           heading: "We do not ask for personal data",
           paragraphs: [
-            "There is no sign-up, login, newsletter or contact form. We do not request your name, email, phone, address or payment details.",
+            "There is no sign-up, login or contact form. We do not request your name, phone, address or payment details.",
             "We do not sell coffee or process purchases, so there is no transaction data to store.",
+          ],
+        },
+        {
+          heading: "Price alerts",
+          paragraphs: [
+            "If you enable an alert we store three things: your email, the roaster you picked (or none, if you picked all of them) and the maximum price per kilo. Nothing else.",
+            "The subscription stays inactive until you confirm it from the email we send. Every email includes an unsubscribe link, and unsubscribing removes the alert from future sends.",
+            "We use Resend as the email provider. If you never enable an alert, we store no email address.",
           ],
         },
         {
@@ -137,8 +183,8 @@ export const en: Dictionary = {
         {
           heading: "Infrastructure and catalog",
           paragraphs: [
-            "The site is hosted on Vercel, which keeps technical request logs (such as IP address and user agent) for security and diagnostics.",
-            "The public product catalog is stored in Supabase. It contains product and store information, not user data.",
+            "The site is hosted on Netlify, which keeps technical request logs (such as IP address and user agent) for security and diagnostics.",
+            "The public product catalog is stored in Supabase. It contains product and store information, not user data. Alerts live in the same database and are read only by the server.",
             "External stores have their own privacy policies. When you follow a purchase link, that site's terms apply.",
           ],
         },

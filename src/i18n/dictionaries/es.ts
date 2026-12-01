@@ -46,6 +46,7 @@ export const es: Dictionary = {
       "Quiero Café no vende café ni procesa pagos. Mostramos precios públicos de tiendas de terceros y cada enlace de compra te lleva a la tienda del tostador.",
     links: {
       about: "Sobre el sitio",
+      alerts: "Alertas de precio",
       contact: "Contacto",
       privacy: "Privacidad",
       terms: "Términos",
@@ -55,6 +56,44 @@ export const es: Dictionary = {
     label: "Idioma",
     es: "ES",
     en: "EN",
+  },
+  alerts: {
+    metaTitle: "Alertas de precio — Quiero Café",
+    metaDescription:
+      "Te avisamos por mail cuando el kilo de café baje del precio que elegiste. Sin spam: solo la bajada que pediste.",
+    title: "Alertas de precio",
+    intro:
+      "Elegí cuánto querés pagar por kilo y te escribimos cuando aparezca una oferta por debajo de ese precio. Un mail por bajada, nada más.",
+    form: {
+      email: "Tu mail",
+      emailPlaceholder: "vos@ejemplo.com",
+      roaster: "Tostador",
+      anyRoaster: "Cualquier tostador",
+      target: "Precio máximo por kilo",
+      targetHint: "En pesos, por kilo. Ejemplo: 45000",
+      submit: "Avisame",
+      sending: "Enviando…",
+      success: "Listo. Te mandamos un mail para confirmar la suscripción.",
+      error: "No pudimos guardar la suscripción. Probá de nuevo en un rato.",
+      invalidEmail: "Revisá el mail: no parece válido.",
+      invalidTarget: "Revisá el precio: tiene que ser un número mayor a cero.",
+      notConfigured:
+        "Las alertas todavía no están habilitadas en este despliegue. Escribinos por la página de contacto.",
+    },
+    states: {
+      confirmado: "Suscripción confirmada. Te avisamos cuando baje.",
+      baja: "Listo, no te escribimos más por esa alerta.",
+      invalido: "El enlace no es válido o ya se usó.",
+      error: "Hubo un error. Probá de nuevo en un rato.",
+    },
+    note: "Guardamos solo tu mail, el tostador y el precio que elegiste. Podés darte de baja desde cualquier mail que te mandemos.",
+    unsubscribeLabel: "Darme de baja de esta alerta",
+    confirmSubject: "Confirmá tu alerta de precio",
+    confirmBody: (url, target) =>
+      `Confirmá tu alerta para que te avisemos cuando el kilo de café baje de ${target} pesos: ${url}`,
+    notifySubject: (product) => `Bajó de precio: ${product}`,
+    notifyBody: (product, perKg, url) =>
+      `${product} está en ${perKg} por kilo. Mirá la oferta: ${url}`,
   },
   trust: {
     about: {
@@ -116,16 +155,24 @@ export const es: Dictionary = {
     privacy: {
       metaTitle: "Privacidad — Quiero Café",
       metaDescription:
-        "Qué datos usa Quiero Café: sin cuentas ni pagos, una cookie funcional de idioma, logs técnicos de Vercel y el catálogo público en Supabase.",
+        "Qué datos usa Quiero Café: una cookie funcional de idioma, las alertas de precio con doble confirmación, logs técnicos de Vercel y el catálogo público en Supabase.",
       title: "Privacidad",
       intro:
-        "Quiero Café no pide datos personales y no tiene cuentas, carrito, checkout ni pagos. Esta página explica qué información técnica se usa para que el sitio funcione.",
+        "Quiero Café no pide datos personales y no tiene cuentas, carrito, checkout ni pagos. La única excepción es la alerta de precio, que es opcional y podés dar de baja cuando quieras.",
       sections: [
         {
           heading: "No pedimos datos personales",
           paragraphs: [
-            "No hay registro, inicio de sesión, newsletter ni formularios de contacto. No solicitamos nombre, email, teléfono, dirección ni datos de pago.",
+            "No hay registro, inicio de sesión ni formularios de contacto. No solicitamos nombre, teléfono, dirección ni datos de pago.",
             "No vendemos café ni procesamos compras, así que no hay datos de transacciones que guardar.",
+          ],
+        },
+        {
+          heading: "Alertas de precio",
+          paragraphs: [
+            "Si activás una alerta guardamos tres datos: tu mail, el tostador que elegiste (o ninguno, si elegiste todos) y el precio máximo por kilo. No pedimos ni guardamos nada más.",
+            "La suscripción queda inactiva hasta que confirmás desde el mail que te enviamos. Cada mail incluye un enlace para darte de baja, y la baja borra la alerta de los envíos futuros.",
+            "Usamos Resend como proveedor de envío de mails. Si nunca activás una alerta, no guardamos ningún mail.",
           ],
         },
         {
@@ -138,8 +185,8 @@ export const es: Dictionary = {
         {
           heading: "Infraestructura y catálogo",
           paragraphs: [
-            "El sitio se aloja en Vercel, que mantiene logs técnicos de las solicitudes (por ejemplo, dirección IP y user agent) por seguridad y diagnóstico.",
-            "El catálogo público de productos se guarda en Supabase. Contiene información de productos y tiendas, no datos de usuarios.",
+            "El sitio se aloja en Netlify, que mantiene logs técnicos de las solicitudes (por ejemplo, dirección IP y user agent) por seguridad y diagnóstico.",
+            "El catálogo público de productos se guarda en Supabase. Contiene información de productos y tiendas, no datos de usuarios. Las alertas viven en la misma base y solo las lee el servidor.",
             "Las tiendas externas tienen sus propias políticas de privacidad. Cuando seguís un enlace de compra, se aplican las condiciones de ese sitio.",
           ],
         },
