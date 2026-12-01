@@ -1,4 +1,4 @@
-import { availableGrams, bucketGrams, sortGramValues } from "@/lib/format";
+import { availableGrams, gramChip, sortGramValues } from "@/lib/format";
 import type { Product, StoreId } from "@/lib/types";
 import { normalize } from "./filter-catalog.helpers";
 import type {
@@ -13,6 +13,7 @@ export {
   parseFilters,
   serializeFilters,
 } from "./filter-catalog.helpers";
+export { OVER_1_KG } from "@/lib/format";
 export type {
   CatalogFilters,
   CategoryFilter,
@@ -49,11 +50,17 @@ export function filterCatalog(products: Product[], filters: CatalogFilters): Pro
     if (filters.roasters.length > 0 && !filters.roasters.includes(product.store)) return false;
 
     if (filters.grams.length > 0) {
-      const match =
-        product.grams === null
-          ? filters.grams.includes(NO_GRAMS)
-          : filters.grams.includes(bucketGrams(product.grams));
-      if (!match) return false;
+      const grams = product.grams;
+      if (grams === null) {
+        if (!filters.grams.includes(NO_GRAMS)) return false;
+      } else {
+        // "Más de 1 kg" is a range, so it never needs the exact weight; an exact
+        // kilo chip (1,25 kg, 2,8 kg) only matches that same weight.
+        const match =
+          filters.grams.includes(gramChip(grams)) ||
+          (grams > 1000 && filters.grams.includes(grams));
+        if (!match) return false;
+      }
     }
 
     if (!matchesCategory(product, filters.category)) return false;
@@ -66,12 +73,18 @@ export function filterCatalog(products: Product[], filters: CatalogFilters): Pro
 
 export function gramFacetOptions(products: Product[], filters: CatalogFilters): GramFacetOptions {
   const pool = filterCatalog(products, { ...filters, grams: [] });
+  const present = availableGrams(pool);
   const values = sortGramValues([
-    ...availableGrams(pool).map((grams) => bucketGrams(grams)),
-    ...filters.grams.filter((grams) => grams > 0),
+    ...present.map((grams) => gramChip(grams)),
+    ...filters.grams.filter((grams) => grams > 0 && grams <= 1000),
+  ]);
+  // Exact kilo weights stay reachable, but only from the expander.
+  const exactKg = sortGramValues([
+    ...present.filter((grams) => grams > 1000),
+    ...filters.grams.filter((grams) => grams > 1000),
   ]);
   const hasNull = pool.some((product) => product.grams === null) || filters.grams.includes(NO_GRAMS);
-  return { values, hasNull };
+  return { values, exactKg, hasNull };
 }
 
 export function roasterFacetOptions(products: Product[], filters: CatalogFilters): StoreId[] {

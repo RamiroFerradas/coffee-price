@@ -73,6 +73,9 @@ export interface Dictionary {
     originLabel: string;
     allCountries: string;
     noWeight: string;
+    moreThanOneKg: string;
+    moreMeasures: string;
+    fewerMeasures: string;
     emptyResults: string;
     clearFilters: string;
     loadMore: (count: number) => string;

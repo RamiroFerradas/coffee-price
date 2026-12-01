@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { Product } from "@/lib/types";
 import {
   JUST_NOW_LABEL,
+  OVER_1_KG,
   availableGrams,
   bucketGrams,
   formatArs,
@@ -9,6 +10,7 @@ import {
   formatPriceBlock,
   formatProductTitle,
   formatRelativeTime,
+  gramChip,
   sortGramValues,
 } from "../format";
 
@@ -265,6 +267,20 @@ describe("bucketGrams", () => {
   it("resolves ties to the larger bucket", () => {
     expect(bucketGrams(375)).toBe(500);
     expect(bucketGrams(625)).toBe(750);
+  });
+});
+
+describe("gramChip", () => {
+  it("keeps sub-kilo buckets and exactly 1 kg as their own chip", () => {
+    expect(gramChip(130)).toBe(125);
+    expect(gramChip(450)).toBe(500);
+    expect(gramChip(1000)).toBe(1000);
+  });
+
+  it("folds every weight above 1 kg into the range chip", () => {
+    expect(gramChip(1250)).toBe(OVER_1_KG);
+    expect(gramChip(2000)).toBe(OVER_1_KG);
+    expect(gramChip(2800)).toBe(OVER_1_KG);
   });
 });
 

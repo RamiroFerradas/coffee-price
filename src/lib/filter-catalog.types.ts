@@ -22,6 +22,9 @@ export interface CatalogFilters {
 }
 
 export interface GramFacetOptions {
+  /** Primary chips: sub-kilo buckets, exactly 1 kg, and the `OVER_1_KG` range. */
   values: number[];
+  /** Exact weights above 1 kg, shown only behind the expander. */
+  exactKg: number[];
   hasNull: boolean;
 }

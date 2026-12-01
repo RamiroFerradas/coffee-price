@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { Product } from "@/lib/types";
 import {
   NO_GRAMS,
+  OVER_1_KG,
   defaultFilters,
   filterCatalog,
   gramFacetOptions,
@@ -346,13 +347,14 @@ describe("gramFacetOptions", () => {
   it("drops gram sizes that only exist on equipment in the coffee view", () => {
     expect(gramFacetOptions([coffee, halfKilo, gear], defaultFilters())).toEqual({
       values: [500, 250],
+      exactKg: [],
       hasNull: false,
     });
   });
 
   it("lists equipment gram sizes in the equipment section", () => {
     expect(gramFacetOptions([coffee, gear], { ...defaultFilters(), category: "equipment" })).toEqual(
-      { values: [750], hasNull: false },
+      { values: [750], exactKg: [], hasNull: false },
     );
   });
 
@@ -378,9 +380,10 @@ describe("gramFacetOptions", () => {
     expect(options.values).toEqual([1000, 500, 250]);
   });
 
-  it("puts 2 kg first even when it comes only from the active selection", () => {
+  it("puts 2 kg in the expander even when it comes only from the active selection", () => {
     const options = gramFacetOptions([coffee, halfKilo], { ...defaultFilters(), grams: [2000] });
-    expect(options.values).toEqual([2000, 500, 250]);
+    expect(options.values).toEqual([500, 250]);
+    expect(options.exactKg).toEqual([2000]);
   });
 
   it("inserts an active middle value into the descending order", () => {
@@ -394,6 +397,7 @@ describe("gramFacetOptions", () => {
     const ground = product({ id: "gd", store: "flatnwhite", roaster: "Flat & White", grams: 1000 });
     expect(gramFacetOptions([wholeBean, ground], { ...defaultFilters(), roasters: ["flatnwhite"] })).toEqual({
       values: [1000],
+      exactKg: [],
       hasNull: false,
     });
   });
@@ -413,6 +417,7 @@ describe("canonical gram buckets", () => {
   it("collapses 450 + 480 + 500 into exactly one 500 chip", () => {
     expect(gramFacetOptions([tastingBox, stored480, halfKilo], defaultFilters())).toEqual({
       values: [500],
+      exactKg: [],
       hasNull: false,
     });
   });
@@ -420,6 +425,7 @@ describe("canonical gram buckets", () => {
   it("keeps the sin gramaje chip when the pool mixes nulls with a collapsed bucket", () => {
     expect(gramFacetOptions([tastingBox, stored480, halfKilo, noGrams], defaultFilters())).toEqual({
       values: [500],
+      exactKg: [],
       hasNull: true,
     });
   });
@@ -430,8 +436,32 @@ describe("canonical gram buckets", () => {
     ]);
   });
 
-  it("keeps kg products exact", () => {
-    expect(gramFacetOptions([kilo, twoAndAHalfKilo], defaultFilters()).values).toEqual([2500, 1000]);
+  it("folds weights above 1 kg into one range chip and lists them in the expander", () => {
+    expect(gramFacetOptions([kilo, twoAndAHalfKilo], defaultFilters())).toEqual({
+      values: [1000, OVER_1_KG],
+      exactKg: [2500],
+      hasNull: false,
+    });
+  });
+
+  it("matches the range chip against every product above 1 kg", () => {
+    const pool = [kilo, twoAndAHalfKilo, quarterKilo];
+    expect(filterCatalog(pool, { ...defaultFilters(), grams: [OVER_1_KG] })).toEqual([
+      twoAndAHalfKilo,
+    ]);
+  });
+
+  it("matches an exact kilo chip against that weight only", () => {
+    const twoKilos = product({ id: "k2000", grams: 2000 });
+    const pool = [twoKilos, twoAndAHalfKilo, kilo];
+    expect(filterCatalog(pool, { ...defaultFilters(), grams: [2500] })).toEqual([twoAndAHalfKilo]);
+    expect(filterCatalog(pool, { ...defaultFilters(), grams: [2000] })).toEqual([twoKilos]);
+  });
+
+  it("keeps an exact kilo bookmark exact instead of bucketing it", () => {
+    const filters = parseFilters({ grams: "1250" });
+    expect(filters.grams).toEqual([1250]);
+    expect(serializeFilters({ ...defaultFilters(), grams: [1250] })).toEqual({ grams: "1250" });
   });
 
   it("matches a bucketed selection against exact stored grams", () => {

@@ -25,6 +25,12 @@ export function sortGramValues(values: Iterable<number>): number[] {
 const GRAM_BUCKETS: readonly number[] = [100, 125, 250, 500, 750];
 
 /**
+ * Sentinel for the "more than 1 kg" chip. Shops sell 1,25 kg, 2 kg or 2,8 kg,
+ * which would otherwise each add their own chip to the filter row.
+ */
+export const OVER_1_KG = -2;
+
+/**
  * Map a stored gram value to its canonical chip bucket.
  * Values >= 1000 keep their exact weight (kg chips stay exact);
  * sub-kilo values snap to the nearest bucket, ties going to the larger one.
@@ -45,6 +51,16 @@ export function bucketGrams(grams: number | null): number | null {
   }
   return bucket;
 }
+
+/**
+ * Map a stored gram value to its primary filter chip: sub-kilo sizes snap to
+ * their bucket, exactly 1 kg stays its own chip, and anything above it folds
+ * into `OVER_1_KG`. Exact kilo weights remain selectable from the expander.
+ */
+export function gramChip(grams: number): number {
+  return grams > 1000 ? OVER_1_KG : bucketGrams(grams);
+}
+
 
 export function formatArs(value: number): string {
   return ARS_FORMATTER.format(value).replace(/\s/g, "");

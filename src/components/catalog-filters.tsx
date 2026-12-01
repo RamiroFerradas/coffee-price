@@ -1,8 +1,10 @@
 "use client";
 
+import { useState } from "react";
 import { formatGrams } from "@/lib/format";
 import {
   NO_GRAMS,
+  OVER_1_KG,
   type CatalogFilters,
   type CategoryFilter,
   type GramFacetOptions,
@@ -35,6 +37,14 @@ export function CatalogFiltersPanel({
   onApply,
   t,
 }: CatalogFiltersPanelProps) {
+  // The expander starts open when an exact kilo weight is already selected, so
+  // a shared link never hides the active chip.
+  const [moreOpen, setMoreOpen] = useState(() =>
+    filters.grams.some((grams) => grams > 1000),
+  );
+
+  const selectedExactKg = filters.grams.some((grams) => grams > 1000);
+
   return (
     <div className={`${open ? "flex" : "hidden"} md:flex flex-col gap-3 pt-3`}>
       <div className="flex flex-wrap gap-1.5">
@@ -51,7 +61,7 @@ export function CatalogFiltersPanel({
         ))}
       </div>
 
-      <div className="-mx-4 flex gap-1.5 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0">
+      <div className="-mx-4 flex flex-wrap gap-1.5 px-4 pb-1 sm:mx-0 sm:px-0 sm:pb-0">
         {gramFacet.values.map((grams) => (
           <button
             key={grams}
@@ -60,7 +70,7 @@ export function CatalogFiltersPanel({
             aria-pressed={filters.grams.includes(grams)}
             className={`${chipClass(filters.grams.includes(grams))} font-mono tabular-nums`}
           >
-            {formatGrams(grams)}
+            {grams === OVER_1_KG ? t.moreThanOneKg : formatGrams(grams)}
           </button>
         ))}
         {gramFacet.hasNull && (
@@ -73,7 +83,35 @@ export function CatalogFiltersPanel({
             {t.noWeight}
           </button>
         )}
+
+        {gramFacet.exactKg.length > 0 && (
+          <button
+            type="button"
+            onClick={() => setMoreOpen((value) => !value)}
+            aria-expanded={moreOpen}
+            className="rounded-full border border-dashed border-line px-3 py-1 text-xs font-semibold text-muted underline-offset-4 transition-colors hover:border-accent hover:text-accent"
+          >
+            {moreOpen ? t.fewerMeasures : t.moreMeasures}
+            {!moreOpen && selectedExactKg ? " •" : ""}
+          </button>
+        )}
       </div>
+
+      {moreOpen && gramFacet.exactKg.length > 0 && (
+        <div className="flex flex-wrap gap-1.5">
+          {gramFacet.exactKg.map((grams) => (
+            <button
+              key={grams}
+              type="button"
+              onClick={() => onToggleGram(grams)}
+              aria-pressed={filters.grams.includes(grams)}
+              className={`${chipClass(filters.grams.includes(grams))} font-mono tabular-nums`}
+            >
+              {formatGrams(grams)}
+            </button>
+          ))}
+        </div>
+      )}
 
       <div className="flex flex-wrap items-center gap-2">
         <select

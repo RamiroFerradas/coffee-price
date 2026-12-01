@@ -49,11 +49,12 @@ function parseGramsParam(value: string | string[] | undefined): number[] {
 }
 
 /** Canonicalize a gram selection: bucket sub-kilo values (legacy `?grams=450`
- * bookmarks keep working), keep NO_GRAMS/-1 sentinels untouched, dedupe. */
+ * bookmarks keep working), keep exact kilo weights and the NO_GRAMS/OVER_1_KG
+ * sentinels untouched, dedupe. */
 function normalizeGramValues(values: number[]): number[] {
   const seen = new Set<number>();
   for (const grams of values) {
-    seen.add(grams > 0 ? bucketGrams(grams) : grams);
+    seen.add(grams > 1000 ? grams : grams > 0 ? bucketGrams(grams) : grams);
   }
   return [...seen];
 }
