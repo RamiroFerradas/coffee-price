@@ -235,6 +235,7 @@ export const es: Dictionary = {
       ground: "Molido",
     },
     freeShipping: "Envío gratis",
+    freeShippingGap: (amount) => `Te faltan ${amount} para envío gratis`,
     viewOnStore: "Ver en la tienda",
     perKgRef: "por kg",
   },

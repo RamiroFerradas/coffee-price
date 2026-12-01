@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
-import { formatPriceBlock, formatProductTitle } from "@/lib/format";
+import { formatArs, formatPriceBlock, formatProductTitle } from "@/lib/format";
+import { freeShippingStatus } from "@/lib/shipping";
 import type { Product } from "@/lib/types";
 import { STORES } from "@/scrapers/stores";
 import { defaultLocale, type Locale } from "@/i18n/config";
@@ -73,10 +74,18 @@ export function ProductCard({
   const displayName = formatProductTitle(product.name, product.grams);
 
   const store = STORES.find((entry) => entry.id === product.store);
+  const shippingStatus =
+    product.free_shipping === true
+      ? ({ kind: "free" } as const)
+      : freeShippingStatus(product.price, store?.freeShippingFrom);
   const shippingText =
     product.free_shipping === true
       ? (product.shipping_note ?? labels.freeShipping)
-      : (product.shipping_note ?? store?.shippingPolicy ?? null);
+      : shippingStatus === null
+        ? (product.shipping_note ?? store?.shippingPolicy ?? null)
+        : shippingStatus.kind === "free"
+          ? labels.freeShipping
+          : labels.freeShippingGap(formatArs(shippingStatus.gap));
   const installmentsText = product.installments ?? store?.installmentsPolicy ?? null;
   const benefits = [shippingText, installmentsText].filter(
     (value, index, all): value is string =>

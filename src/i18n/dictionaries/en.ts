@@ -234,6 +234,7 @@ export const en: Dictionary = {
       ground: "Ground",
     },
     freeShipping: "Free shipping",
+    freeShippingGap: (amount) => `${amount} away from free shipping`,
     viewOnStore: "View on store",
     perKgRef: "per kg",
   },

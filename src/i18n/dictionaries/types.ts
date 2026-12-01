@@ -84,6 +84,7 @@ export interface Dictionary {
     category: Record<string, string>;
     grind: Record<string, string>;
     freeShipping: string;
+    freeShippingGap: (amount: string) => string;
     viewOnStore: string;
     perKgRef: string;
   };
