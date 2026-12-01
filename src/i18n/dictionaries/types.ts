@@ -54,9 +54,15 @@ export interface Dictionary {
     es: string;
     en: string;
   };
+  market: {
+    aria: string;
+    label: string;
+    perKg: (value: string) => string;
+    sinceYesterday: (change: string) => string;
+    note: string;
+  };
   alerts: {
-    metaTitle: string;
-    metaDescription: string;
+    metaTitle: string;    metaDescription: string;
     title: string;
     intro: string;
     form: {

@@ -1,8 +1,10 @@
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { getCatalog, getCatalogMeta } from "@/lib/catalog";
+import { getCoffeeMarket } from "@/lib/market";
 import { Catalog } from "@/components/catalog";
 import { LocaleSwitch } from "@/components/locale-switch";
+import { MarketPanel } from "@/components/market-panel";
 import { SiteFooter } from "@/components/site-footer";
 import { STORES } from "@/scrapers/stores";
 import { isLocale, locales, type Locale } from "@/i18n/config";
@@ -102,6 +104,7 @@ export default async function LocalePage({ params }: PageProps<"/[locale]">) {
   const products = await getCatalog();
   const meta = await getCatalogMeta();
   const roasterCount = STORES.length;
+  const market = await getCoffeeMarket();
   const jsonLd = websiteJsonLd(locale, SITE_URL);
 
   return (
@@ -132,6 +135,7 @@ export default async function LocalePage({ params }: PageProps<"/[locale]">) {
       </header>
 
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 pb-12 sm:px-6">
+        {market !== null && <MarketPanel market={market} locale={locale} />}
         {products.length === 0 ? (
           <EmptyCatalog dict={dict} />
         ) : (

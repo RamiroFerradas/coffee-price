@@ -57,9 +57,15 @@ export const es: Dictionary = {
     es: "ES",
     en: "EN",
   },
+  market: {
+    aria: "Referencia del mercado internacional",
+    label: "Arábica KC",
+    perKg: (value) => `US$${value} / kg`,
+    sinceYesterday: (change) => `${change} vs. cierre anterior`,
+    note: "Café verde de referencia: no es el precio de venta de un café tostado",
+  },
   alerts: {
-    metaTitle: "Alertas de precio — Quiero Café",
-    metaDescription:
+    metaTitle: "Alertas de precio — Quiero Café",    metaDescription:
       "Te avisamos por mail cuando el kilo de café baje del precio que elegiste. Sin spam: solo la bajada que pediste.",
     title: "Alertas de precio",
     intro:

@@ -57,6 +57,13 @@ export const en: Dictionary = {
     es: "ES",
     en: "EN",
   },
+  market: {
+    aria: "International market reference",
+    label: "Arabica KC",
+    perKg: (value) => `US$${value} / kg`,
+    sinceYesterday: (change) => `${change} vs. previous close`,
+    note: "Green coffee reference: this is not the retail price of roasted coffee",
+  },
   alerts: {
     metaTitle: "Price alerts — Quiero Café",
     metaDescription:
