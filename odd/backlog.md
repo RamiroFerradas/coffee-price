@@ -33,6 +33,10 @@ Plan and commits: `odd/tasks/reddit-backlog.md`.
 | 6 | Email for real price drops | Done — `e9b65f6` (needs the migration + Resend keys to go live) |
 | 7 | KC futures reference | Done — `50e629a` |
 
+Also landed from the same thread: product photos use `object-contain` on a white
+area instead of `object-cover`, so vertical bags are no longer cropped. Any
+roaster with portrait photos benefits, not just one store.
+
 ---
 
 ## P1 — Fixes and cheap wins

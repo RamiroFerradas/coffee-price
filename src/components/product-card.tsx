@@ -101,13 +101,16 @@ export function ProductCard({
       style={{ animationDelay: `${Math.min(index * 60, 600)}ms` }}
       className="group animate-card-in flex flex-col overflow-hidden rounded-3xl border border-line bg-surface shadow-sm transition-[transform,box-shadow] duration-300 hover:-translate-y-1.5 hover:shadow-xl hover:shadow-glow focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
     >
-      <div className="h-44 w-full overflow-hidden">
+      <div className="h-44 w-full overflow-hidden bg-white">
         {product.image_url ? (
           <img
             src={product.image_url}
             alt={displayName}
             loading="lazy"
-            className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+            /* Bags are vertical: `object-cover` cropped the top and bottom off.
+               Contain keeps the whole bag visible; the padding leaves room for
+               the hover zoom so it never clips the photo again. */
+            className="h-full w-full object-contain p-3 transition-transform duration-500 ease-out group-hover:scale-105"
           />
         ) : (
           <div className="image-placeholder h-full w-full" aria-hidden="true" />
