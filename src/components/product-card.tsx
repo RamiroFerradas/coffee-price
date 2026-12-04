@@ -101,31 +101,14 @@ export function ProductCard({
       style={{ animationDelay: `${Math.min(index * 60, 600)}ms` }}
       className="group animate-card-in flex flex-col overflow-hidden rounded-3xl border border-line bg-surface shadow-sm transition-[transform,box-shadow] duration-300 hover:-translate-y-1.5 hover:shadow-xl hover:shadow-glow focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
     >
-      <div className="relative h-44 w-full overflow-hidden">
+      <div className="h-44 w-full overflow-hidden">
         {product.image_url ? (
-          <>
-            {/* Bags are vertical: `object-cover` cropped the top and bottom off,
-                and a flat backdrop left visible bars beside the bag. Blurring a
-                copy of the same photo fills the frame with its own colour, so
-                the whole bag shows with no band of any kind. The copy is the
-                same URL, so the browser decodes it once. */}
-            <img
-              src={product.image_url}
-              alt=""
-              aria-hidden="true"
-              loading="lazy"
-              className="absolute inset-0 h-full w-full scale-110 object-cover opacity-70 blur-md"
-            />
-            <img
-              src={product.image_url}
-              alt={displayName}
-              loading="lazy"
-              /* Multiply removes the photo's own white background against the
-                 blurred copy behind it, so there is no white rectangle and no
-                 band; padding keeps the hover zoom from clipping the bag. */
-              className="relative h-full w-full object-contain p-3 mix-blend-multiply transition-transform duration-500 ease-out group-hover:scale-105"
-            />
-          </>
+          <img
+            src={product.image_url}
+            alt={displayName}
+            loading="lazy"
+            className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+          />
         ) : (
           <div className="image-placeholder h-full w-full" aria-hidden="true" />
         )}

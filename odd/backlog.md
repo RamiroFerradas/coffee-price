@@ -33,9 +33,11 @@ Plan and commits: `odd/tasks/reddit-backlog.md`.
 | 6 | Email for real price drops | Done — `e9b65f6` (needs the migration + Resend keys to go live) |
 | 7 | KC futures reference | Done — `50e629a` |
 
-Also landed from the same thread: product photos use `object-contain` on a white
-area instead of `object-cover`, so vertical bags are no longer cropped. Any
-roaster with portrait photos benefits, not just one store.
+Also raised from the same thread: vertical bags were cropped by `object-cover`.
+Both fixes were rejected on taste — a white panel left visible bands, and a
+blurred backdrop behind the photo looked out of focus — so the cards keep the
+original cropped photo. Revisit only with a photo source that ships square or
+pre-cropped images.
 
 ---
 
