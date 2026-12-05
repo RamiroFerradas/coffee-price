@@ -198,7 +198,7 @@ export const STORES: readonly StoreConfig[] = [
     pagination: { kind: "path" },
     // Brewing gear (scales, dripper, filters, grinder) shares the catalog with
     // the coffee; the name-based grammage turned a 139 g scale into a coffee.
-    excludeSlugs: [/^(balanza|dripper|filtros?-papel|molinillo)/],
+    excludeSlugs: [/^(balanza|cafetera|dripper|filtros?-papel|jarra|molinillo)/],
     shippingPolicy: "Envío gratis desde $77.000",
     freeShippingFrom: 77000,
     installmentsPolicy: "3 cuotas sin interés",
@@ -215,7 +215,7 @@ export const STORES: readonly StoreConfig[] = [
     // scales, cups and merch; with a name-based grammage they showed up as
     // $200.000+/kg "coffees". Keep combos (coffee + brewer) out of this list.
     excludeSlugs: [
-      /^(balanza|dripper|filtros?|knock|licor|pantalla|pava|prensa|remera|server|soporte|tamper)/,
+      /^(balanza|cafetera|distribuidor|dripper|filtros?|knock|licor|molino|pantalla|pava|pitcher|prensa|remera|server|soporte|tamper|wdt)/,
     ],
     installmentsPolicy: "3 cuotas sin interés desde $130.000",
     refreshMinutes: 60,
@@ -228,10 +228,11 @@ export const STORES: readonly StoreConfig[] = [
     source: "https://fuegotostadores.com/productos/",
     pagination: { kind: "query", param: "page" },
     // Courses, workshops, coffee subscriptions, oat milk, Chemex filters, a
-    // French press, a kettle and gift cards are all listed as products. The
-    // "barista-integral-*" slug is the Saturday edition of the barista course.
+    // French press, a kettle, gift cards and Urnex cleaning products are all
+    // listed as products. The "barista-integral-*" slug is the Saturday
+    // edition of the barista course.
     excludeSlugs: [
-      /^(curso|taller|barista-integral|suscripcion|filtros-chemex|oatly|prensa-francesa|pava|gift-card)/,
+      /^(cafetera|cepillo|curso|taller|barista-integral|suscripcion|filtros-chemex|oatly|prensa-francesa|pava|gift-card|urnex)/,
     ],
     refreshMinutes: 60,
   },
@@ -266,6 +267,9 @@ export const STORES: readonly StoreConfig[] = [
     baseUrl: "https://johnandjoe.com.ar",
     source: "https://johnandjoe.com.ar/productos/",
     pagination: { kind: "query", param: "page" },
+    // The Moka brewers share the catalog with "Brazil Moka", a coffee variety,
+    // so only the cafetera-* slugs are gear.
+    excludeSlugs: [/^cafetera-moka/],
     shippingPolicy:
       "Envío gratis CABA y GBA desde $105.000 · resto del país desde $135.000",
     refreshMinutes: 60,

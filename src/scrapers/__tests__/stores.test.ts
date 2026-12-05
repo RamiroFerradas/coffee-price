@@ -174,11 +174,13 @@ describe("STORES registry", () => {
     // Every one of these slugs is live in the store's /productos/ listing; the
     // paired coffee slug must survive so the rule cannot swallow a real coffee.
     const cases: [StoreId, string[], string[]][] = [
-      ["bunatostadores", ["tamper-click-59gfo", "dripper-v60-switch-tj4ss", "pava-bunita-w214w", "server-02-iccmk", "balanza-barista-26myo", "remera-buna-ld2te"], ["honduras-500-gr-1vxgv", "shonora-1-kg-1y64j"]],
-      ["fuegotostadores", ["curso-de-barista-integral-febrero-7f3s9", "taller-v60-febrero-8bg47", "suscripcion-clasica-1kg", "filtros-chemex-x-50-uni-12wgk", "oatly-barista-edition-leche-de-avena-1-l", "gift-card-fuego-tostadores-de-cafe-5jwyi"], ["brasil-1-kg", "cafe-blend-paraiso-250g-i0o21"]],
+      ["bunatostadores", ["tamper-click-59gfo", "dripper-v60-switch-tj4ss", "pava-bunita-w214w", "server-02-iccmk", "balanza-barista-26myo", "remera-buna-ld2te", "molino-manual-a9dhx", "pitcher-motta-negra", "cafetera-moka-italiana-on1pd", "wdt-distribuidor-de-cafe-clj7c"], ["honduras-500-gr-1vxgv", "shonora-1-kg-1y64j"]],
+      ["fuegotostadores", ["curso-de-barista-integral-febrero-7f3s9", "taller-v60-febrero-8bg47", "suscripcion-clasica-1kg", "filtros-chemex-x-50-uni-12wgk", "oatly-barista-edition-leche-de-avena-1-l", "gift-card-fuego-tostadores-de-cafe-5jwyi", "urnex-grindz-x-430-g", "cafetera-ceramica-simil-kalita-blanca"], ["brasil-1-kg", "cafe-blend-paraiso-250g-i0o21"]],
       ["indigoroasters", ["curso-barista-inicial", "vaso-termico-indigo-480-1u3q8"], ["santander-colombia-1kg"]],
-      ["momotostadores", ["balanza-psyche-dnrw9", "dripper-v60-de-vidrio-1qkwi", "molinillo-de-cafe-gm1-1ldd6"], ["gran-rift-x-1kg-17xcn"]],
+      ["momotostadores", ["balanza-psyche-dnrw9", "dripper-v60-de-vidrio-1qkwi", "molinillo-de-cafe-gm1-1ldd6", "cafetera-italiana-moka-2-3uecw", "jarra-de-vidrio-de-450-ml-13upx"], ["gran-rift-x-1kg-17xcn"]],
       ["kapselmaker", ["licor-de-dulce-de-leche"], ["jaguar-en-grano"]],
+      // "Brazil Moka" is a coffee variety; only the brewer is gear.
+      ["johnandjoe", ["cafetera-moka-venezia-3-pocillos", "cafetera-moka-venezia-9-pocillos-5ur3b"], ["brazil-moka-en-pack", "brazil-moka-en-pack-lienzo"]],
     ];
 
     for (const [id, excluded, kept] of cases) {
