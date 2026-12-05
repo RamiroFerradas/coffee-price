@@ -170,6 +170,26 @@ describe("STORES registry", () => {
     expect(alias?.grams).toBe(250);
   });
 
+  it("drops the equipment, courses and merch some catalogs mix into the coffee listing", () => {
+    // Every one of these slugs is live in the store's /productos/ listing; the
+    // paired coffee slug must survive so the rule cannot swallow a real coffee.
+    const cases: [StoreId, string[], string[]][] = [
+      ["bunatostadores", ["tamper-click-59gfo", "dripper-v60-switch-tj4ss", "pava-bunita-w214w", "server-02-iccmk", "balanza-barista-26myo", "remera-buna-ld2te"], ["honduras-500-gr-1vxgv", "shonora-1-kg-1y64j"]],
+      ["fuegotostadores", ["curso-de-barista-integral-febrero-7f3s9", "taller-v60-febrero-8bg47", "suscripcion-clasica-1kg", "filtros-chemex-x-50-uni-12wgk", "oatly-barista-edition-leche-de-avena-1-l", "gift-card-fuego-tostadores-de-cafe-5jwyi"], ["brasil-1-kg", "cafe-blend-paraiso-250g-i0o21"]],
+      ["indigoroasters", ["curso-barista-inicial", "vaso-termico-indigo-480-1u3q8"], ["santander-colombia-1kg"]],
+      ["momotostadores", ["balanza-psyche-dnrw9", "dripper-v60-de-vidrio-1qkwi", "molinillo-de-cafe-gm1-1ldd6"], ["gran-rift-x-1kg-17xcn"]],
+      ["kapselmaker", ["licor-de-dulce-de-leche"], ["jaguar-en-grano"]],
+    ];
+
+    for (const [id, excluded, kept] of cases) {
+      const store = getStore(id) as TiendanubeStore;
+      const drops = (slug: string) =>
+        (store.excludeSlugs ?? []).some((pattern) => pattern.test(slug));
+      for (const slug of excluded) expect(drops(slug), `${id} must drop ${slug}`).toBe(true);
+      for (const slug of kept) expect(drops(slug), `${id} must keep ${slug}`).toBe(false);
+    }
+  });
+
   it("configures the stores that sell outside a standard platform", () => {
     expect(getStore("kissaten")).toMatchObject({
       platform: "hola-menu",

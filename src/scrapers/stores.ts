@@ -183,6 +183,9 @@ export const STORES: readonly StoreConfig[] = [
     baseUrl: "https://indigoroasters.com",
     source: "https://indigoroasters.com/productos/",
     pagination: { kind: "query", param: "page" },
+    // The shop lists its barista courses and thermal cups next to the coffee;
+    // pricing them per kg put a $127.500/kg "coffee" at the top of the ranking.
+    excludeSlugs: [/^(curso|vaso-termico)/],
     shippingPolicy: "Envíos gratis en 48 hs",
     refreshMinutes: 60,
   },
@@ -193,6 +196,9 @@ export const STORES: readonly StoreConfig[] = [
     baseUrl: "https://www.momotostadores.com",
     source: "https://www.momotostadores.com/productos/",
     pagination: { kind: "path" },
+    // Brewing gear (scales, dripper, filters, grinder) shares the catalog with
+    // the coffee; the name-based grammage turned a 139 g scale into a coffee.
+    excludeSlugs: [/^(balanza|dripper|filtros?-papel|molinillo)/],
     shippingPolicy: "Envío gratis desde $77.000",
     freeShippingFrom: 77000,
     installmentsPolicy: "3 cuotas sin interés",
@@ -205,6 +211,12 @@ export const STORES: readonly StoreConfig[] = [
     baseUrl: "https://bunatostadores.com.ar",
     source: "https://bunatostadores.com.ar/productos/",
     pagination: { kind: "query", param: "page" },
+    // The catalog mixes the coffee with brewers, filters, kettles, tampers,
+    // scales, cups and merch; with a name-based grammage they showed up as
+    // $200.000+/kg "coffees". Keep combos (coffee + brewer) out of this list.
+    excludeSlugs: [
+      /^(balanza|dripper|filtros?|knock|licor|pantalla|pava|prensa|remera|server|soporte|tamper)/,
+    ],
     installmentsPolicy: "3 cuotas sin interés desde $130.000",
     refreshMinutes: 60,
   },
@@ -215,6 +227,12 @@ export const STORES: readonly StoreConfig[] = [
     baseUrl: "https://fuegotostadores.com",
     source: "https://fuegotostadores.com/productos/",
     pagination: { kind: "query", param: "page" },
+    // Courses, workshops, coffee subscriptions, oat milk, Chemex filters, a
+    // French press, a kettle and gift cards are all listed as products. The
+    // "barista-integral-*" slug is the Saturday edition of the barista course.
+    excludeSlugs: [
+      /^(curso|taller|barista-integral|suscripcion|filtros-chemex|oatly|prensa-francesa|pava|gift-card)/,
+    ],
     refreshMinutes: 60,
   },
   {
@@ -236,6 +254,8 @@ export const STORES: readonly StoreConfig[] = [
     baseUrl: "https://kapselmaker.com",
     source: "https://kapselmaker.com/productos/",
     pagination: { kind: "query", param: "page" },
+    // A dulce de leche liqueur is the only non-pod item in the capsule catalog.
+    excludeSlugs: [/^licor/],
     installmentsPolicy: "3 cuotas sin interés desde $160.000",
     refreshMinutes: 60,
   },
