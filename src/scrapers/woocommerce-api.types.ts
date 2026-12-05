@@ -2,6 +2,8 @@ import type { FetchFn } from "./http";
 
 export interface WooPrices {
   price?: string;
+  regular_price?: string;
+  sale_price?: string;
   currency_minor_unit?: number;
 }
 
@@ -26,6 +28,8 @@ export interface WooProduct {
   id?: number;
   name?: string;
   slug?: string;
+  type?: string;
+  on_sale?: boolean;
   permalink?: string;
   sku?: string;
   is_in_stock?: boolean;

@@ -267,6 +267,60 @@ describe("scrapeWooApi", () => {
     expect(rows[0]).toMatchObject({ external_id: "OFERTA-250", price: 20000 });
   });
 
+  it("uses regular_price when a variable product reports half price without a sale", async () => {
+    // Cofi Jaus' Store API returns a parent price that is exactly half the real
+    // one for variable products (`price` 4825000 vs `regular_price` 9650000)
+    // while `on_sale` stays false and `sale_price` repeats the regular price.
+    // The product page and every variation charge the regular price.
+    const broken = {
+      id: 3842,
+      name: "Blend Colombia /Brasil - 1 KG",
+      slug: "blend-colombia-brasil-1-kg",
+      permalink: "https://cofijaus.com.ar/producto/blend-colombia-brasil-1-kg/",
+      sku: "CE-033",
+      type: "variable",
+      on_sale: false,
+      is_in_stock: true,
+      variations: [],
+      prices: {
+        price: "4825000",
+        regular_price: "9650000",
+        sale_price: "9650000",
+        currency_minor_unit: 2,
+      },
+    };
+    const fetchFn = makeFetch({ [LIST_URL]: [broken] });
+    const rows = await scrapeWooApi(config(), { fetchFn });
+
+    expect(rows).toHaveLength(1);
+    expect(rows[0].price).toBe(96500);
+  });
+
+  it("keeps the sale price of a variable product that is really on sale", async () => {
+    const onSale = {
+      id: 3800,
+      name: "Box Navideña",
+      slug: "box-navidena",
+      permalink: "https://cofijaus.com.ar/producto/box-navidena/",
+      sku: "BOX-1",
+      type: "variable",
+      on_sale: true,
+      is_in_stock: true,
+      variations: [],
+      prices: {
+        price: "5475000",
+        regular_price: "7300000",
+        sale_price: "5475000",
+        currency_minor_unit: 2,
+      },
+    };
+    const fetchFn = makeFetch({ [LIST_URL]: [onSale] });
+    const rows = await scrapeWooApi(config(), { fetchFn });
+
+    expect(rows).toHaveLength(1);
+    expect(rows[0].price).toBe(54750);
+  });
+
   it("turns the free-shipping threshold in short_description into a shipping note", async () => {
     const base = list().find((p) => p.id === 38287) as Record<string, unknown>;
     const fetchFn = makeFetch({

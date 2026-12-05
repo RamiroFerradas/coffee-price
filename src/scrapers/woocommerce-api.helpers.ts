@@ -19,6 +19,26 @@ export function wooPrice(prices?: WooPrices): number | null {
   return typeof minor === "number" && minor > 0 ? Math.round(parsed / 10 ** minor) : parsed;
 }
 
+// Some shops publish a `price` for variable products that no variation
+// charges: Cofi Jaus returns exactly half the real price (4825000 for a
+// 9650000 bag) while `on_sale` stays false and `sale_price` repeats the
+// regular price. That trio is internally inconsistent — a real sale sets
+// `on_sale` and stores the sale price in `price` — and the product page, its
+// `data-product_variations` payload and the variation endpoint all charge
+// `regular_price`. Prefer it whenever a variable product claims a discount it
+// does not have.
+export function wooEffectivePrice(product: WooProduct): number | null {
+  const price = wooPrice(product.prices);
+  if (price == null) return null;
+  if (product.type !== "variable" || product.on_sale !== false) return price;
+
+  const regular = wooPrice({
+    price: product.prices?.regular_price,
+    currency_minor_unit: product.prices?.currency_minor_unit,
+  });
+  return regular != null && regular > price ? regular : price;
+}
+
 export function isExcluded(product: WooProduct, excludeCategories?: readonly string[]): boolean {
   if (!excludeCategories || excludeCategories.length === 0) return false;
   return (product.categories ?? []).some((category) =>
@@ -212,7 +232,7 @@ export function gramsFromDescription(description?: string | null): number | null
 }
 
 export function parentRow(config: WooApiStore, product: WooProduct, peso?: WooAttribute): RawProduct | null {
-  const price = wooPrice(product.prices);
+  const price = wooEffectivePrice(product);
   if (price == null || price <= 0) return null;
 
   // Some shops (e.g. Cofi Jaus) encode grammage in the product name instead of a
