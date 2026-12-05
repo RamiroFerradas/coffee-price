@@ -755,8 +755,10 @@ describe("scrapeTiendanube johnandjoe", () => {
       `${JJ.source}?page=2`,
       `${JJ.source}?page=3`,
     ]);
-    // 55 published products minus the 3 quote-only ones listed at price 0
-    expect(rows).toHaveLength(52);
+    // 55 published products minus the 3 quote-only ones listed at price 0 and
+    // the 3 Moka brewers, which are gear and not coffee.
+    expect(rows).toHaveLength(49);
+    expect(rows.some((row) => /cafetera moka/i.test(row.name))).toBe(false);
     expect(rows.every((row) => row.price > 0)).toBe(true);
     const ids = rows.map((row) => row.external_id);
     expect(ids).not.toContain("molinillo-de-cafe");
@@ -782,9 +784,8 @@ describe("scrapeTiendanube johnandjoe", () => {
     expect(grams.COM_COL_360).toBeNull();
     expect(grams.COM_LATAM).toBeNull();
     expect(grams.ETIO_250).toBe(250);
-    expect(grams["CAFE-GZVNZ-9"]).toBe(950);
     expect(grams.COL_POPA_1).toBe(1000);
-    expect(Object.values(grams).filter((value) => value != null)).toHaveLength(50);
+    expect(Object.values(grams).filter((value) => value != null)).toHaveLength(47);
   });
 });
 

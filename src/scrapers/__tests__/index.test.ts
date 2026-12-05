@@ -180,7 +180,7 @@ describe("scrapeStore", () => {
     });
     const rows = await scrapeStore("johnandjoe", { fetchFn, delayFn: noDelay });
 
-    expect(rows).toHaveLength(52);
+    expect(rows).toHaveLength(49);
     expect(rows.every((row) => row.store === "johnandjoe")).toBe(true);
     expect(rows.find((row) => row.external_id === "COL_TOL_250")).toMatchObject({
       name: "Colombia Tolima - Doy pack 250 grs.",
