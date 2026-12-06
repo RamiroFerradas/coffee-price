@@ -67,6 +67,9 @@ export interface TiendanubeStore extends StoreBase {
   source: string;
   pagination: TiendanubePagination;
   gramsFromSku?: RegExp;
+  // Multi-packs whose pack count only lives in the description (the name says
+  // "Packs 70grs c/u"): map the url slug to the real total grammage.
+  gramsOverrides?: Readonly<Record<string, number>>;
   // Tiendanube stores without a coffee-only category list subscriptions, gift
   // cards or courses inside the same catalog; match their url slugs to drop them.
   excludeSlugs?: readonly RegExp[];
@@ -213,9 +216,10 @@ export const STORES: readonly StoreConfig[] = [
     pagination: { kind: "query", param: "page" },
     // The catalog mixes the coffee with brewers, filters, kettles, tampers,
     // scales, cups and merch; with a name-based grammage they showed up as
-    // $200.000+/kg "coffees". Keep combos (coffee + brewer) out of this list.
+    // $200.000+/kg "coffees". Every "combo-*" slug bundles a brewer or a moka
+    // pot with the coffee, so its per-kg price is not a coffee price either.
     excludeSlugs: [
-      /^(balanza|cafetera|distribuidor|dripper|filtros?|knock|licor|molino|pantalla|pava|pitcher|prensa|remera|server|soporte|tamper|wdt)/,
+      /^(balanza|cafetera|combo|distribuidor|dripper|filtros?|knock|licor|molino|pantalla|pava|pitcher|prensa|remera|server|soporte|tamper|wdt)/,
     ],
     installmentsPolicy: "3 cuotas sin interés desde $130.000",
     refreshMinutes: 60,
@@ -270,6 +274,10 @@ export const STORES: readonly StoreConfig[] = [
     // The Moka brewers share the catalog with "Brazil Moka", a coffee variety,
     // so only the cafetera-* slugs are gear.
     excludeSlugs: [/^cafetera-moka/],
+    // The box holds 13 packs of 70 g; the name only says "(Packs 70grs c/u)".
+    gramsOverrides: {
+      "combo-de-coleccion-todos-nuestros-origenes-packs-70grs-c-u": 910,
+    },
     shippingPolicy:
       "Envío gratis CABA y GBA desde $105.000 · resto del país desde $135.000",
     refreshMinutes: 60,

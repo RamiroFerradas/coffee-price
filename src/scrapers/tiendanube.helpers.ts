@@ -1,4 +1,4 @@
-import { parseArsPrice, parseGrams } from "@/lib/normalize";
+import { packMultiplier, parseArsPrice, parseGrams } from "@/lib/normalize";
 import type { RawProduct } from "@/lib/types";
 import {
   absoluteUrl,
@@ -37,7 +37,10 @@ export function pageUrl(config: TiendanubeStore, page: number): string {
 // no real product in these catalogs weighs less than 10 g.
 const PLACEHOLDER_MIN_GRAMS = 10;
 
-function gramsFor(config: TiendanubeStore, product: LdProduct, sku: string): number | null {
+function gramsFor(config: TiendanubeStore, product: LdProduct, sku: string, url: string): number | null {
+  const override = config.gramsOverrides?.[slugFromUrl(url)];
+  if (override != null) return override;
+
   // The product name is the authoritative grammage for every Tiendanube store: the LD
   // weight is the shipping/admin weight, not the bag size (e.g. a 125 g bag ships at 0.13 kg).
   let grams: number | null = parseGrams(product.name ?? "");
@@ -49,7 +52,10 @@ function gramsFor(config: TiendanubeStore, product: LdProduct, sku: string): num
     grams = Number.isFinite(fromSku) && fromSku > 0 ? fromSku : null;
   }
   if (grams == null) {
-    grams = gramsFromWeight(product.weight);
+    // A multi-pack states the per-unit weight and the count separately ("SIX PACK"
+    // of 100 g tins): the weight alone is one unit, so scale it by the pack count.
+    const weight = gramsFromWeight(product.weight);
+    grams = weight != null ? weight * packMultiplier(product.name ?? "") : null;
   }
   return grams != null && grams < PLACEHOLDER_MIN_GRAMS ? null : grams;
 }
@@ -128,7 +134,7 @@ export function toRow(
     roaster: config.roaster,
     price,
     image_url: firstImageUrl(product.image, config.baseUrl),
-    grams: gramsFor(config, product, sku),
+    grams: gramsFor(config, product, sku, url),
     in_stock: inStockFromAvailability(offer?.availability),
     ...specsFor(config, product, name),
   };

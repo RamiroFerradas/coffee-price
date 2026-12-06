@@ -4,6 +4,15 @@ const GRAMS_PATTERN =
 const PACK_PATTERN =
   /pack\s*[x×]\s*(\d{1,2})\b|pack\s+(\d{1,2})\s*(?:uds|unidades|units?|cajas?)\b/i;
 
+// Multi-packs that state the count without the word "pack": "x 3 x 100g"
+// (Momo) and "X 4 U De 250 Grs" (Drupa). A bare "x 250g" is a single bag, so
+// the second pattern needs the trailing x and the third needs the unit marker.
+const MULTI_UNIT_PATTERNS: readonly RegExp[] = [
+  /\b[x×]\s*(\d{1,2})\s*[x×]\s*(?=\d)/i,
+  /\b[x×]\s*(\d{1,2})\s*(?:u|un|unidades|uds)\b/i,
+  /(\d{1,2})\s*packs?\b/i,
+];
+
 const CUARTOS_PATTERN =
   /(\d{1,2}|uno|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez)\s+cuartos?\b/i;
 
@@ -22,6 +31,7 @@ const WORD_NUMBERS: Readonly<Record<string, number>> = {
   cuatro: 4,
   cinco: 5,
   seis: 6,
+  six: 6,
   siete: 7,
   ocho: 8,
   nueve: 9,
@@ -78,12 +88,28 @@ function baseGrams(text: string): number | null {
   return null;
 }
 
-export function parseGrams(text: string): number | null {
+// The number of units a multi-pack name declares, so a weight-derived grammage
+// can be scaled too ("SIX PACK" of 100 g tins ships at 0.1 kg). Returns 1 when
+// the name states no count.
+export function packMultiplier(text: string): number {
+  for (const pattern of MULTI_UNIT_PATTERNS) {
+    const match = pattern.exec(text);
+    if (match) return wordCount(match[1]);
+  }
+
+  const wordPack = /\b(uno|dos|tres|cuatro|cinco|seis|six|siete|ocho|nueve|diez)\s*packs?\b/i.exec(text);
+  if (wordPack) return wordCount(wordPack[1]);
+
   const pack = PACK_PATTERN.exec(text);
+  if (pack) return wordCount(pack[1] ?? pack[2]);
+
+  return 1;
+}
+
+export function parseGrams(text: string): number | null {
   const base = baseGrams(text);
-  if (!pack) return base;
   if (base == null) return null;
-  return base * wordCount(pack[1] ?? pack[2]);
+  return base * packMultiplier(text);
 }
 
 export function parseArsPrice(raw: string | number): number | null {

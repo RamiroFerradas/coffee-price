@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseArsPrice, parseGrams, pricePerKg } from "./normalize";
+import { packMultiplier, parseArsPrice, parseGrams, pricePerKg } from "./normalize";
 
 describe("parseGrams", () => {
   it("parses '250 gr'", () => {
@@ -125,6 +125,41 @@ describe("parseGrams", () => {
 
   it("returns null for unlisted size words like '4 Medios'", () => {
     expect(parseGrams("Café Colombia - Brasil - Ristretto - 4 Medios!")).toBeNull();
+  });
+
+  // Multi-packs that state the count right before the unit weight, without the
+  // word "pack": "x 3 x 100g" (Momo) and "X 4 U De 250 Grs" (Drupa).
+  it("multiplies an x-N-x-unit count", () => {
+    expect(parseGrams("Gran Rift Colección x 3 x 100g")).toBe(300);
+  });
+
+  it("multiplies an 'x N U de' count", () => {
+    expect(parseGrams("Café Molido Colombia X 4 U De 250 Grs - Café Fundador")).toBe(1000);
+  });
+
+  it("does not read a bare 'x 250g' as a multiplier", () => {
+    expect(parseGrams("Gran Rift x 250g")).toBe(250);
+    expect(parseGrams("Waliki Gesha x 200g")).toBe(200);
+  });
+});
+
+describe("packMultiplier", () => {
+  it("reads a spelled-out six pack", () => {
+    expect(packMultiplier("SIX PACK MODO BARISTA - Edición Limitada")).toBe(6);
+    expect(packMultiplier("Seis pack MODO BARISTA")).toBe(6);
+  });
+
+  it("reads the same counts parseGrams already multiplies", () => {
+    expect(packMultiplier("Gran Rift Colección x 3 x 100g")).toBe(3);
+    expect(packMultiplier("Café Molido Colombia X 4 U De 250 Grs")).toBe(4);
+    expect(packMultiplier("Pack X 3 Uds. Café Fundador X 250 Grs")).toBe(3);
+  });
+
+  it("is 1 when the name states no pack count", () => {
+    expect(packMultiplier("Colombia Tolima - Doy pack 250 grs.")).toBe(1);
+    expect(packMultiplier("Pack 250 Gramos")).toBe(1);
+    expect(packMultiplier("Gran Rift x 250g")).toBe(1);
+    expect(packMultiplier("")).toBe(1);
   });
 });
 

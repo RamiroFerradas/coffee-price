@@ -343,8 +343,9 @@ describe("scrapeTiendanube modobarista", () => {
       CATOET125: 125,
       CATOHO01250: 250,
       CATOWW06125: 125,
-      // Name and sku carry no grammage, so the ld weight (0.1 kg) is the last resort.
-      YOLLECA: 100,
+      // Name and sku carry no grammage, so the ld weight (0.1 kg) is the last resort;
+      // YOLLECA is a six pack, so the weight of one tin is scaled by 6.
+      YOLLECA: 600,
       CATOCOCO250: 250,
     });
   });
@@ -768,6 +769,17 @@ describe("scrapeTiendanube johnandjoe", () => {
     const prices = rows.map((row) => row.price);
     expect(Math.min(...prices)).toBe(23700);
     expect(Math.max(...prices)).toBe(168800);
+  });
+
+  it("uses the catalog override for a box whose pack count lives in the description", async () => {
+    const fetchFn = makeFetch(routes());
+    const rows = await scrapeTiendanube(JJ, { fetchFn, delayFn: noDelay });
+
+    const box = rows.find((row) =>
+      row.url.includes("combo-de-coleccion-todos-nuestros-origenes"),
+    );
+    // 13 packs of 70 g; the name only says "(Packs 70grs c/u)".
+    expect(box?.grams).toBe(910);
   });
 
   it("recovers grammage from the title when the ld weight is missing or a placeholder", async () => {
