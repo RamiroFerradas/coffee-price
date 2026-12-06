@@ -212,6 +212,16 @@ describe("enrich equipment category", () => {
     expect(enrich(raw("Pack 250 grano Brasil")).grind).toBe("whole-bean");
   });
 
+  it("does not read 'moka' as a brewer when the name is a coffee variety", () => {
+    // John & Joe sells "Brazil Moka" bags; the variety name matched the old
+    // strong "moka" keyword and hid three coffees from the catalog.
+    expect(enrich(raw("Brazil Moka - Doy pack 250grs.")).category).toBe("single-origin");
+    expect(enrich(raw("Brazil Moka - Pack kilo")).category).toBe("single-origin");
+    expect(enrich(raw("Brazil Moka - Pack lienzo 250 grs.")).category).toBe("single-origin");
+    expect(enrich(raw("Cafetera Moka - Venezia 3 pocillos")).category).toBe("equipment");
+    expect(enrich(raw("Moka Express 3 tazas")).category).toBe("equipment");
+  });
+
   it("ignores the coffee signal when a strong keyword matches", () => {
     expect(enrich(raw("Molino para café en grano")).category).toBe("equipment");
   });

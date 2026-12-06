@@ -60,7 +60,6 @@ export const STRONG_EQUIPMENT = [
   "molino",
   "cafetera",
   "maquina",
-  "moka",
   "taza",
   "balanza",
   "tamper",
@@ -73,6 +72,9 @@ export const STRONG_EQUIPMENT = [
 ];
 
 export const WEAK_EQUIPMENT = [
+  // "Moka" is also a coffee variety (Brazil Moka), so it only counts as gear
+  // when the name carries no coffee signal.
+  "moka",
   "v60",
   "chemex",
   "aeropress",
