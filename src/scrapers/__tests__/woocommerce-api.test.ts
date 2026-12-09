@@ -296,8 +296,7 @@ describe("scrapeWooApi", () => {
     expect(rows[0].price).toBe(96500);
   });
 
-  it("keeps the sale price of a variable product that is really on sale", async () => {
-    const onSale = {
+  it("keeps the sale price of a variable product that is really on sale", async () => {    const onSale = {
       id: 3800,
       name: "Box Navideña",
       slug: "box-navidena",
@@ -319,6 +318,34 @@ describe("scrapeWooApi", () => {
 
     expect(rows).toHaveLength(1);
     expect(rows[0].price).toBe(54750);
+  });
+
+  it("uses the sale price when price is neither the sale nor the regular price", async () => {
+    // Cofi Jaus reports `price` as exactly half the regular price even for
+    // products that are on sale; the product page (and the del/ins block)
+    // charges the sale price, e.g. 52.500 → 42.000 for the 500 g bag.
+    const halved = {
+      id: 8211,
+      name: "Brasil Descafeinado- 500 GRS.",
+      slug: "brasil-descafeinado-500-grs",
+      permalink: "https://cofijaus.com.ar/producto/brasil-descafeinado-500-grs/",
+      sku: "CE-020",
+      type: "variable",
+      on_sale: true,
+      is_in_stock: true,
+      variations: [],
+      prices: {
+        price: "2625000",
+        regular_price: "5250000",
+        sale_price: "4200000",
+        currency_minor_unit: 2,
+      },
+    };
+    const fetchFn = makeFetch({ [LIST_URL]: [halved] });
+    const rows = await scrapeWooApi(config(), { fetchFn });
+
+    expect(rows).toHaveLength(1);
+    expect(rows[0].price).toBe(42000);
   });
 
   it("turns the free-shipping threshold in short_description into a shipping note", async () => {
