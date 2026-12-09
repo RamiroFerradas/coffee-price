@@ -1,6 +1,6 @@
 # coffee-price
 
-Argentine specialty-coffee price aggregator. It collects product listings from 17 Argentine stores (specialty roasters plus their MercadoLibre shops), normalizes grammage and prices into a single schema, and stores them in Supabase so prices can be compared on a common `price_per_kg` basis. A daily Netlify scheduled function (plus on-demand runs) scrapes and upserts rows; the web UI reads them back.
+Argentine specialty-coffee price aggregator. It collects product listings from 22 Argentine stores (specialty roasters plus their MercadoLibre shops), normalizes grammage and prices into a single schema, and stores them in Supabase so prices can be compared on a common `price_per_kg` basis. A daily Netlify scheduled function (plus on-demand runs) scrapes and upserts rows; the web UI reads them back.
 
 ## Stack
 
@@ -108,7 +108,7 @@ src/
     email.ts              Resend sender (503 when unconfigured)
     normalize.ts          parseGrams, parseArsPrice, pricePerKg
   scrapers/
-    stores.ts             registry: 23 stores, source URLs, refresh intervals
+    stores.ts             registry: 22 stores, source URLs, refresh intervals
     http.ts               fetch wrapper: browser UA, timeout, retries, delay
     woocommerce-api.ts    Café Delirante, Cofi Jaus, Ruffo Coffee (Woo Store API)
     woocommerce-html.ts   Flat&White (product sitemap + JSON-LD; robots-safe)
@@ -136,4 +136,4 @@ vitest.config.ts          node environment, src/**/*.test.ts
 | `npm run lint` | Run ESLint |
 | `npm test` | Run the test suite once (offline fixtures only) |
 | `npm run test:watch` | Run tests in watch mode |
-| `LIVE=1 npx vitest run src/scrapers/__tests__/live.test.ts` | Live smoke against the 17 real stores (~2 min) |
+| `LIVE=1 npx vitest run src/scrapers/__tests__/live.test.ts` | Live smoke against the 22 real stores (~2 min) |

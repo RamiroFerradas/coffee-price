@@ -31,14 +31,6 @@ export interface WooApiStore extends StoreBase {
   nameSuffix?: RegExp;
 }
 
-// Kissaten has no store of its own: its bag prices live on its hola.menu
-// carta, a server-rendered menu whose items carry every size in one row.
-export interface HolamenuStore extends StoreBase {
-  platform: "hola-menu";
-  source: string;
-  section: string;
-}
-
 // Shops on a custom stack: one listing page of <article> cards holding the
 // name, the price and the bag size.
 export interface HtmlCardsStore extends StoreBase {
@@ -99,7 +91,6 @@ export type StoreConfig =
   | WooHtmlStore
   | TiendanubeStore
   | MercadoLibreStore
-  | HolamenuStore
   | HtmlCardsStore
   | ProductGroupStore;
 
@@ -374,17 +365,6 @@ export const STORES: readonly StoreConfig[] = [
     refreshMinutes: 60,
     // The Store API ships no weight and the names spell the size in words.
     nameGrams: [{ pattern: /\bcuartos?\b/i, grams: 250 }],
-  },
-  {
-    id: "kissaten",
-    platform: "hola-menu",
-    roaster: "Kissaten Tostador",
-    baseUrl: "https://hola.menu",
-    // Kissaten sells bags over the counter and through its hola.menu carta;
-    // there is no shop of its own.
-    source: "https://hola.menu/kissatentostador",
-    section: "Café en grano",
-    refreshMinutes: 360,
   },
   {
     id: "mieltostadores",

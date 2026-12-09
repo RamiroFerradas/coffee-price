@@ -26,7 +26,6 @@ const STORE_IDS: StoreId[] = [
   "mistizal",
   "caferegistrado",
   "perseverancia",
-  "kissaten",
   "mieltostadores",
   "elclubdelcafe",
 ];
@@ -53,8 +52,6 @@ const MIN_ROWS: Partial<Record<StoreId, number>> = {
   caferegistrado: 20,
   // 5 quarter-kilo coffees and their 1 kg counterparts.
   perseverancia: 10,
-  // 5 coffees in the coffee category; Ruanda and the box rotate out of stock.
-  kissaten: 15,
   // 6 coffees plus 2 degustación boxes that are excluded.
   mieltostadores: 6,
   flatnwhite: 5,

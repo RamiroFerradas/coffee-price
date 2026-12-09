@@ -19,7 +19,6 @@ export type StoreId =
   | "mistizal"
   | "caferegistrado"
   | "perseverancia"
-  | "kissaten"
   | "mieltostadores"
   | "elclubdelcafe";
 

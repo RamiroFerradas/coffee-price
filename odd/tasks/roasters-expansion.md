@@ -36,3 +36,6 @@ L1 (2026-11-30, user): "mistizal / flatn'white / registrado / kissaten / perseve
 L2: Confirmed in production Supabase: `products` has 0 rows for `flatnwhite` (and 0 for `ruffocoffee`). Live scrape returns 0 rows locally. Root cause: flatnwhite.com was rebuilt — the archive page and the product pages no longer emit Product JSON-LD, so `urlsFromArchive` discovers nothing. The store now serves the WooCommerce Store API with category 17.
 
 L3: Live verification of the new registry (2026-11-30): flatnwhite 5, mistizal 29, caferegistrado 23, perseverancia 10, kissaten 15, mieltostadores 6. Ruanda (flatnwhite) and three Café Registrado coffees are out of stock right now, so they drop out of those counts.
+
+L4 (2026-12-09, user): "Quiero https://hola.menu/kissatentostador#cafe-en-grano borrar este tostador ya que la web es media fea, o sino ver de llevar a la seccion de granos ya que es una landing page media rara, pero yo optaria por suprimirlo" + "ademas no tiene fotos los items" → Kissaten is removed entirely: store entry, `StoreId`, `hola-menu` platform, `holamenu.ts`, its fixture and tests, plus the 15 `products` rows for `store='kissaten'` in production Supabase (verified 0 remaining). Registry is now 22 stores. The hola.menu source never exposed images, so every card fell back to the empty placeholder.
+

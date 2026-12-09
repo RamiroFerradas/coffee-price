@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { scrapeStore } from "../index";
-import { getStore, type HolamenuStore, type HtmlCardsStore, type MercadoLibreStore, type TiendanubeStore, type WooApiStore } from "../stores";
+import { getStore, type HtmlCardsStore, type MercadoLibreStore, type TiendanubeStore, type WooApiStore } from "../stores";
 import { fixture, jsonFixture, makeFetch } from "./fixture";
 
 const noDelay = () => Promise.resolve();
@@ -127,26 +127,6 @@ describe("scrapeStore", () => {
     });
     // The 350 g box carries its total coffee weight in the API, not its name.
     expect(rows.find((row) => row.name.startsWith("Box 3 Cafés"))?.grams).toBe(350);
-  });
-
-  it("dispatches the hola-menu store into one row per bag size", async () => {
-    const KISSA = getStore("kissaten") as HolamenuStore;
-    const fetchFn = makeFetch({ [KISSA.source]: fixture("hola-kissaten.html") });
-    const rows = await scrapeStore("kissaten", { fetchFn });
-
-    expect(rows).toHaveLength(15);
-    expect(rows.every((row) => row.store === "kissaten")).toBe(true);
-    expect(rows.find((row) => row.external_id === "sakura-colombia-250")).toMatchObject({
-      price: 29900,
-      grams: 250,
-      origin: "Colombia",
-      category: "single-origin",
-    });
-    expect(rows.find((row) => row.external_id === "sakura-colombia-1000")).toMatchObject({
-      price: 99000,
-      grams: 1000,
-    });
-    expect(rows.every((row) => row.grams != null)).toBe(true);
   });
 
   it("dispatches the html-cards store and drops its excluded packs", async () => {

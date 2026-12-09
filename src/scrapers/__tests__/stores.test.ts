@@ -19,7 +19,6 @@ describe("STORES registry", () => {
       "indiosverdes",
       "johnandjoe",
       "kapselmaker",
-      "kissaten",
       "mieltostadores",
       "mistizal",
       "modobarista",
@@ -193,12 +192,6 @@ describe("STORES registry", () => {
   });
 
   it("configures the stores that sell outside a standard platform", () => {
-    expect(getStore("kissaten")).toMatchObject({
-      platform: "hola-menu",
-      roaster: "Kissaten Tostador",
-      source: "https://hola.menu/kissatentostador",
-      section: "Café en grano",
-    });
     expect(getStore("mieltostadores")).toMatchObject({
       platform: "html-cards",
       roaster: "Miel Tostadores",
