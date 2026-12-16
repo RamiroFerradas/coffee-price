@@ -29,6 +29,20 @@ export function MarketPanel({
       ? null
       : `${change > 0 ? "+" : ""}${change.toFixed(2).replace(".", locale === "es" ? "," : ".")}%`;
   const value = market.usdPerKg.toFixed(2).replace(".", locale === "es" ? "," : ".");
+  const numberLocale = locale === "es" ? "es-AR" : "en-US";
+  const arsValue =
+    market.arsPerKg === null
+      ? null
+      : new Intl.NumberFormat(numberLocale, { maximumFractionDigits: 0 }).format(
+          market.arsPerKg,
+        );
+  const mepValue =
+    market.mepRate === null
+      ? null
+      : new Intl.NumberFormat(numberLocale, {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2,
+        }).format(market.mepRate);
 
   return (
     <section
@@ -40,6 +54,11 @@ export function MarketPanel({
         <span className="font-mono text-2xl font-semibold tabular-nums text-foreground">
           {t.perKg(value)}
         </span>
+        {arsValue !== null && (
+          <span className="font-mono text-lg font-semibold tabular-nums text-muted">
+            {t.arsPerKg(arsValue)}
+          </span>
+        )}
         {changeLabel !== null && (
           <span
             className={`font-mono text-xs tabular-nums ${
@@ -52,6 +71,7 @@ export function MarketPanel({
       </div>
       <p className="max-w-sm text-xs leading-relaxed text-muted">
         {t.note} · {market.source} · {STAMPS[locale].format(new Date(market.asOf))}
+        {mepValue !== null && <> · {t.mepRate(mepValue)}</>}
       </p>
     </section>
   );
