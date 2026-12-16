@@ -379,6 +379,23 @@ export const STORES: readonly StoreConfig[] = [
     excludeSlugs: [/^pack-degustacion-/],
   },
   {
+    id: "manifiesto",
+    platform: "woocommerce-api",
+    roaster: "Manifiesto",
+    baseUrl: "https://manifiestocafe.com.ar",
+    // "Café por origen" holds the 13 coffee bags (250 g and 1 kg under a
+    // Presentación attribute) plus the Navidad box. Gear, matcha, merch and
+    // subscriptions live in their own categories.
+    source:
+      "https://manifiestocafe.com.ar/wp-json/wc/store/v1/products?per_page=100&category=38",
+    shippingPolicy: "Envío gratis desde $110.000",
+    freeShippingFrom: 110000,
+    refreshMinutes: 60,
+    // The Christmas box is a gift set with no Presentación attribute, so its
+    // only row would carry no grammage.
+    excludeSlugs: [/^mfstobox/],
+  },
+  {
     id: "indiosverdes",
     platform: "mercadolibre",
     roaster: "Café Indios Verdes",

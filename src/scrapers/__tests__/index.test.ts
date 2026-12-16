@@ -129,6 +129,50 @@ describe("scrapeStore", () => {
     expect(rows.find((row) => row.name.startsWith("Box 3 Cafés"))?.grams).toBe(350);
   });
 
+  it("dispatches manifiesto through the woocommerce-api adapter with both bag sizes", async () => {
+    const MANI = getStore("manifiesto") as WooApiStore;
+    const detail = MANI.source.split("?")[0];
+    const products = jsonFixture<
+      {
+        permalink: string;
+        prices: unknown;
+        variations?: { id: number; attributes: unknown }[];
+      }[]
+    >("manifiesto-products.json");
+    const routes: Record<string, unknown> = { [MANI.source]: products };
+    for (const product of products) {
+      for (const ref of product.variations ?? []) {
+        routes[`${detail}/${ref.id}`] = {
+          id: ref.id,
+          permalink: product.permalink,
+          prices: product.prices,
+          is_in_stock: true,
+          attributes: ref.attributes,
+        };
+      }
+    }
+    routes[`${detail}/38214`] = jsonFixture("manifiesto-variation-38214.json");
+    routes[`${detail}/38215`] = jsonFixture("manifiesto-variation-38215.json");
+    const rows = await scrapeStore("manifiesto", { fetchFn: makeFetch(routes) });
+
+    expect(rows).toHaveLength(26);
+    expect(rows.every((row) => row.store === "manifiesto")).toBe(true);
+    expect(rows.every((row) => row.price > 0)).toBe(true);
+    expect(rows.every((row) => row.grams === 250 || row.grams === 1000)).toBe(true);
+    expect(rows.some((row) => row.external_id === "mfstoboxnavidad")).toBe(false);
+
+    const robusta = rows.filter((row) => row.name === "Robusta | VIETNAM");
+    expect(robusta).toHaveLength(2);
+    expect(robusta.find((row) => row.grams === 250)).toMatchObject({
+      price: 34000,
+      origin: "Vietnam",
+    });
+    expect(robusta.find((row) => row.grams === 1000)).toMatchObject({
+      price: 110000,
+      origin: "Vietnam",
+    });
+  });
+
   it("dispatches the html-cards store and drops its excluded packs", async () => {
     const MIEL = getStore("mieltostadores") as HtmlCardsStore;
     const fetchFn = makeFetch({

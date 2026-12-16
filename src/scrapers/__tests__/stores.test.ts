@@ -19,6 +19,7 @@ describe("STORES registry", () => {
       "indiosverdes",
       "johnandjoe",
       "kapselmaker",
+      "manifiesto",
       "mieltostadores",
       "mistizal",
       "modobarista",
@@ -214,6 +215,23 @@ describe("STORES registry", () => {
     }
     expect(store.excludeSlugs?.some((pattern) => pattern.test("combo-premium"))).toBe(true);
     expect(store.excludeSlugs?.some((pattern) => pattern.test("cafe-brasil-honey"))).toBe(false);
+  });
+
+  it("configures manifiesto over the coffee origin category", () => {
+    const store = getStore("manifiesto");
+    expect(store).toMatchObject({
+      platform: "woocommerce-api",
+      roaster: "Manifiesto",
+      baseUrl: "https://manifiestocafe.com.ar",
+      source:
+        "https://manifiestocafe.com.ar/wp-json/wc/store/v1/products?per_page=100&category=38",
+      shippingPolicy: "Envío gratis desde $110.000",
+      freeShippingFrom: 110000,
+      refreshMinutes: 60,
+    });
+    if (store.platform !== "woocommerce-api") throw new Error("manifiesto must be woocommerce-api");
+    expect(store.excludeSlugs?.some((pattern) => pattern.test("mfstoboxnavidad"))).toBe(true);
+    expect(store.excludeSlugs?.some((pattern) => pattern.test("magdalena-colombia"))).toBe(false);
   });
 
   it("configures the tiendanube stores with their pagination styles", () => {

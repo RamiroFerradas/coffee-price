@@ -27,6 +27,7 @@ const STORE_IDS: StoreId[] = [
   "caferegistrado",
   "perseverancia",
   "mieltostadores",
+  "manifiesto",
   "elclubdelcafe",
 ];
 
@@ -55,6 +56,8 @@ const MIN_ROWS: Partial<Record<StoreId, number>> = {
   // 6 coffees plus 2 degustación boxes that are excluded.
   mieltostadores: 6,
   flatnwhite: 5,
+  // 13 coffees x (250 g, 1 kg) from the Presentación attribute; box excluded.
+  manifiesto: 26,
   // 8 single-origin coffees x 3 bag sizes (250 g, 500 g, 1 kg), combos excluded.
   elclubdelcafe: 20,
 };
