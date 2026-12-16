@@ -14,7 +14,7 @@ import {
 } from "@/lib/filter-catalog";
 import type { CatalogMeta } from "@/lib/catalog";
 import { PAGE_SIZE } from "@/lib/pagination";
-import type { Product, StoreId } from "@/lib/types";
+import type { Product, StoreId, StoreShippingMap } from "@/lib/types";
 import type { Locale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
 import { CatalogFiltersPanel } from "./catalog-filters";
@@ -24,10 +24,12 @@ import { CatalogToolbar } from "./catalog-toolbar";
 export function Catalog({
   products,
   meta,
+  storeShipping,
   locale,
 }: {
   products: Product[];
   meta: CatalogMeta;
+  storeShipping: StoreShippingMap;
   locale: Locale;
 }) {
   const searchParams = useSearchParams();
@@ -131,6 +133,7 @@ export function Catalog({
         visibleCount={visibleCount}
         onVisibleCountChange={setVisibleCount}
         onClear={() => applyFilters(defaultFilters())}
+        storeShipping={storeShipping}
         locale={locale}
         t={t}
       />

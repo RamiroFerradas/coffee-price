@@ -3,7 +3,7 @@
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/types";
 import { PAGE_SIZE, nextVisibleCount, remainingCount } from "@/lib/pagination";
-import type { Product } from "@/lib/types";
+import type { Product, StoreShippingMap } from "@/lib/types";
 import { ProductCard } from "./product-card";
 
 interface CatalogResultsProps {
@@ -11,6 +11,7 @@ interface CatalogResultsProps {
   visibleCount: number;
   onVisibleCountChange: (count: number) => void;
   onClear: () => void;
+  storeShipping: StoreShippingMap;
   locale: Locale;
   t: Dictionary["catalog"];
 }
@@ -20,6 +21,7 @@ export function CatalogResults({
   visibleCount,
   onVisibleCountChange,
   onClear,
+  storeShipping,
   locale,
   t,
 }: CatalogResultsProps) {
@@ -42,7 +44,13 @@ export function CatalogResults({
     <>
       <div className="grid grid-cols-1 gap-5 py-8 sm:grid-cols-2 lg:grid-cols-4">
         {visible.slice(0, visibleCount).map((product, index) => (
-          <ProductCard key={product.id} product={product} index={index} locale={locale} />
+          <ProductCard
+            key={product.id}
+            product={product}
+            index={index}
+            storeShipping={storeShipping}
+            locale={locale}
+          />
         ))}
       </div>
       {remainingCount(visible.length, visibleCount) > 0 && (

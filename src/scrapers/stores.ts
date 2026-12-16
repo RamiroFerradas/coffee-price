@@ -126,6 +126,8 @@ export const STORES: readonly StoreConfig[] = [
     roaster: "Café Delirante",
     baseUrl: "https://cafedelirante.com.ar",
     source: "https://cafedelirante.com.ar/wp-json/wc/store/v1/products?per_page=100",
+    shippingPolicy: "Envío gratis desde $80.000",
+    freeShippingFrom: 80000,
     refreshMinutes: 60,
     excludeCategories: CAFE_DELIRANTE_EXCLUDES,
   },
@@ -135,6 +137,8 @@ export const STORES: readonly StoreConfig[] = [
     roaster: "Cofi Jaus",
     baseUrl: "https://cofijaus.com.ar",
     source: "https://cofijaus.com.ar/wp-json/wc/store/v1/products?per_page=100",
+    shippingPolicy: "Envío gratis desde $100.000",
+    freeShippingFrom: 100000,
     refreshMinutes: 60,
     excludeCategories: COFIJAUS_EXCLUDES,
     gramsOverrides: COFIJAUS_GRAMS_OVERRIDES,
@@ -229,6 +233,8 @@ export const STORES: readonly StoreConfig[] = [
     excludeSlugs: [
       /^(cafetera|cepillo|curso|taller|barista-integral|suscripcion|filtros-chemex|oatly|prensa-francesa|pava|gift-card|urnex)/,
     ],
+    shippingPolicy: "Envío gratis desde $82.000",
+    freeShippingFrom: 82000,
     refreshMinutes: 60,
   },
   {
@@ -252,6 +258,8 @@ export const STORES: readonly StoreConfig[] = [
     pagination: { kind: "query", param: "page" },
     // A dulce de leche liqueur is the only non-pod item in the capsule catalog.
     excludeSlugs: [/^licor/],
+    shippingPolicy:
+      "Envío gratis en CABA desde $60.000 · AMBA desde $70.000 · interior desde $90.000",
     installmentsPolicy: "3 cuotas sin interés desde $160.000",
     refreshMinutes: 60,
   },
@@ -269,8 +277,7 @@ export const STORES: readonly StoreConfig[] = [
     gramsOverrides: {
       "combo-de-coleccion-todos-nuestros-origenes-packs-70grs-c-u": 910,
     },
-    shippingPolicy:
-      "Envío gratis CABA y GBA desde $105.000 · resto del país desde $135.000",
+    shippingPolicy: "Envío gratis en CABA desde $105.000 · GBA desde $135.000",
     refreshMinutes: 60,
   },
   {
@@ -309,6 +316,8 @@ export const STORES: readonly StoreConfig[] = [
       /^brewing-/,
       /^barista-skills-/,
     ],
+    shippingPolicy: "Envío gratis desde $65.000",
+    freeShippingFrom: 65000,
   },
   {
     id: "brunobrown",
@@ -339,6 +348,7 @@ export const STORES: readonly StoreConfig[] = [
     // /productos/ is the whole catalog: the two COLECCIÓN subscriptions, the
     // Oatly milks and the "El Café es un Poema" t-shirt sit next to the bags.
     excludeSlugs: [/^coleccion-/, /^oatly-/, /^remera-/],
+    shippingPolicy: "Envío gratis desde $70.000 en CABA y GBA",
   },
   {
     id: "caferegistrado",
@@ -352,6 +362,7 @@ export const STORES: readonly StoreConfig[] = [
     // name, in the description or in the LD weight, so they cannot be priced
     // per kg. Everything else in /cafe/ is a 250 g bag.
     excludeSlugs: [/^drip-bag-/],
+    shippingPolicy: "Envíos gratis en CABA desde $50.000",
   },
   {
     id: "perseverancia",
@@ -377,6 +388,7 @@ export const STORES: readonly StoreConfig[] = [
     // The degustación boxes state 125 g in the name while the box totals
     // 250 g/500 g, so the name cannot price them per kg.
     excludeSlugs: [/^pack-degustacion-/],
+    shippingPolicy: "Envío gratis a todo el país desde 2 kg · en CABA desde $15.000",
   },
   {
     id: "manifiesto",
@@ -427,6 +439,8 @@ export const STORES: readonly StoreConfig[] = [
     // A combo mixes bags of different sizes in one price, so it has no single
     // grammage to compare per kg.
     excludeSlugs: [/^combo-/],
+    shippingPolicy: "Envío gratis desde $60.000",
+    freeShippingFrom: 60000,
   },
 ];
 

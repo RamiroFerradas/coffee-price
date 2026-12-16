@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { formatArs, formatPriceBlock, formatProductTitle } from "@/lib/format";
 import { freeShippingStatus } from "@/lib/shipping";
-import type { Product } from "@/lib/types";
+import type { Product, StoreShippingMap } from "@/lib/types";
 import { STORES } from "@/scrapers/stores";
 import { defaultLocale, type Locale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
@@ -49,10 +49,12 @@ function notesLine(raw: string): string {
 export function ProductCard({
   product,
   index = 0,
+  storeShipping,
   locale = defaultLocale,
 }: {
   product: Product;
   index?: number;
+  storeShipping?: StoreShippingMap;
   locale?: Locale;
 }) {
   const labels = getDictionary(locale).productCard;
@@ -74,18 +76,25 @@ export function ProductCard({
   const displayName = formatProductTitle(product.name, product.grams);
 
   const store = STORES.find((entry) => entry.id === product.store);
+  const shipping = storeShipping?.[product.store];
+  const freeShippingFrom =
+    shipping !== undefined
+      ? (shipping.freeShippingFrom ?? undefined)
+      : store?.freeShippingFrom;
+  const shippingPolicy =
+    shipping !== undefined ? shipping.shippingPolicy : (store?.shippingPolicy ?? null);
   const shippingStatus =
     product.free_shipping === true
       ? ({ kind: "free" } as const)
-      : freeShippingStatus(product.price, store?.freeShippingFrom);
+      : freeShippingStatus(product.price, freeShippingFrom);
   const shippingText =
     product.free_shipping === true
       ? (product.shipping_note ?? labels.freeShipping)
       : shippingStatus === null
-        ? (product.shipping_note ?? store?.shippingPolicy ?? null)
+        ? (product.shipping_note ?? shippingPolicy ?? null)
         : shippingStatus.kind === "free"
           ? labels.freeShipping
-          : labels.freeShippingGap(formatArs(shippingStatus.gap));
+          : labels.freeShippingFrom(formatArs(shippingStatus.threshold));
   const installmentsText = product.installments ?? store?.installmentsPolicy ?? null;
   const benefits = [shippingText, installmentsText].filter(
     (value, index, all): value is string =>

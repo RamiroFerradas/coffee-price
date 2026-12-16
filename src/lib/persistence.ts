@@ -1,5 +1,5 @@
 import { getLastSyncedMap } from "@/lib/refresh";
-import type { Product, RawProduct, StoreId } from "@/lib/types";
+import type { Product, RawProduct, StoreId, StoreShipping } from "@/lib/types";
 
 export type ProductRow = Omit<Product, "id" | "price_per_kg">;
 
@@ -102,4 +102,24 @@ export async function getLastSynced(
   if (error) throw new Error(`Reading last sync timestamps failed: ${error.message}`);
   if (!data) return {};
   return getLastSyncedMap(data as { store: StoreId; fetched_at: string }[]);
+}
+
+export async function saveStoreShipping(
+  store: StoreId,
+  shipping: StoreShipping,
+  fetchedAt: Date,
+  db: SupabaseLike,
+): Promise<void> {
+  const { error } = await db.from("store_shipping").upsert(
+    [
+      {
+        store,
+        free_shipping_from: shipping.freeShippingFrom,
+        shipping_policy: shipping.shippingPolicy,
+        fetched_at: fetchedAt.toISOString(),
+      },
+    ],
+    { onConflict: "store" },
+  );
+  if (error) throw new Error(`Shipping upsert failed for ${store}: ${error.message}`);
 }

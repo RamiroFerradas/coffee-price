@@ -21,8 +21,8 @@ npm run build
 
 ## Supabase migration
 
-Apply the schema in `supabase/migrations/0001_init.sql` and
-`supabase/migrations/0002_price_alerts.sql` with either:
+Apply every file in `supabase/migrations/` in order (at minimum
+`0001_init.sql` and `0002_price_alerts.sql`) with either:
 
 ```bash
 # Supabase CLI (from the repo root, after `supabase link`)
@@ -81,6 +81,7 @@ psql "$SUPABASE_DB_URL" -f supabase/migrations/0002_price_alerts.sql
 ```
 supabase/migrations/0001_init.sql  products table, indexes, RLS public read
 supabase/migrations/0002_price_alerts.sql  price_alerts table (service-role only)
+supabase/migrations/0004_store_shipping.sql  scraped per-store free-shipping threshold/policy
 src/
   app/
     api/scrape/route.ts   cron endpoint: auth → runScrape → revalidateTag('products')
@@ -90,7 +91,7 @@ src/
     [locale]/alertas/page.tsx  price-alert form + confirmation states
   components/
     catalog.tsx           client: filters, sort, URL sync, grid, empty states
-    product-card.tsx      price + price/kg + free-shipping gap + store link
+    product-card.tsx      price + price/kg + free-shipping threshold/policy + store link
     locale-switch.tsx     ES/EN switch, persists NEXT_LOCALE
     alert-form.tsx        client form for /alertas
     updated-badge.tsx     "Actualizado hace X min"
@@ -103,7 +104,7 @@ src/
     run-scrape.ts         orchestration, per-store error isolation, 250s budget
     filter-catalog.ts     filter/sort/URL-serialization pure logic
     format.ts             ARS currency, gram chips, relative time (es-AR)
-    shipping.ts           free-shipping gap from the store threshold
+    shipping.ts           free-shipping threshold status from the store policy
     alerts.ts             email/target validation + alert↔product matching
     email.ts              Resend sender (503 when unconfigured)
     normalize.ts          parseGrams, parseArsPrice, pricePerKg
@@ -116,6 +117,7 @@ src/
     mercadolibre.ts       Café Indios Verdes, Drupa (card HTML, Googlebot UA)
     product-group-jsonld.ts  El Club del Café (schema.org/ProductGroup variants)
     enrich.ts             origin/variety/category/grind/equipment heuristics
+    shipping-info.ts      extracts the store's free-shipping threshold from its page
     index.ts              scrapeStore(id) dispatcher
     __fixtures__/         real payload excerpts powering the offline tests
 next.config.ts            cacheComponents: true

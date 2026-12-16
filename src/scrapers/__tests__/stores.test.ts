@@ -391,8 +391,7 @@ describe("STORES registry", () => {
       installmentsPolicy: "3 cuotas sin interés",
     });
     expect(getStore("johnandjoe")).toMatchObject({
-      shippingPolicy:
-        "Envío gratis CABA y GBA desde $105.000 · resto del país desde $135.000",
+      shippingPolicy: "Envío gratis en CABA desde $105.000 · GBA desde $135.000",
     });
     expect(getStore("modobarista")).toMatchObject({
       shippingPolicy: "Envío gratis desde $150.000",
@@ -400,11 +399,38 @@ describe("STORES registry", () => {
     expect(getStore("flatnwhite")).toMatchObject({
       shippingPolicy: "Envío gratis desde $90.000",
     });
-    expect(getStore("bunatostadores")).toMatchObject({
-      installmentsPolicy: "3 cuotas sin interés desde $130.000",
+    expect(getStore("cafedelirante")).toMatchObject({
+      shippingPolicy: "Envío gratis desde $80.000",
+    });
+    expect(getStore("cofijaus")).toMatchObject({
+      shippingPolicy: "Envío gratis desde $100.000",
+    });
+    expect(getStore("fuegotostadores")).toMatchObject({
+      shippingPolicy: "Envío gratis desde $82.000",
+    });
+    expect(getStore("puertoblest")).toMatchObject({
+      shippingPolicy: "Envío gratis desde $65.000",
+    });
+    expect(getStore("elclubdelcafe")).toMatchObject({
+      shippingPolicy: "Envío gratis desde $60.000",
+    });
+    // Regional tiers stay as policy copy, never as one national threshold.
+    expect(getStore("mistizal")).toMatchObject({
+      shippingPolicy: "Envío gratis desde $70.000 en CABA y GBA",
     });
     expect(getStore("kapselmaker")).toMatchObject({
+      shippingPolicy:
+        "Envío gratis en CABA desde $60.000 · AMBA desde $70.000 · interior desde $90.000",
       installmentsPolicy: "3 cuotas sin interés desde $160.000",
+    });
+    expect(getStore("caferegistrado")).toMatchObject({
+      shippingPolicy: "Envíos gratis en CABA desde $50.000",
+    });
+    expect(getStore("mieltostadores")).toMatchObject({
+      shippingPolicy: "Envío gratis a todo el país desde 2 kg · en CABA desde $15.000",
+    });
+    expect(getStore("bunatostadores")).toMatchObject({
+      installmentsPolicy: "3 cuotas sin interés desde $130.000",
     });
   });
 
@@ -414,25 +440,39 @@ describe("STORES registry", () => {
     expect(getStore("momotostadores").freeShippingFrom).toBe(77000);
     expect(getStore("modobarista").freeShippingFrom).toBe(150000);
     expect(getStore("brunobrown").freeShippingFrom).toBe(99999);
-    // Two tiers (CABA/GBA vs interior) cannot collapse into one gap.
+    expect(getStore("manifiesto").freeShippingFrom).toBe(110000);
+    expect(getStore("cafedelirante").freeShippingFrom).toBe(80000);
+    expect(getStore("cofijaus").freeShippingFrom).toBe(100000);
+    expect(getStore("fuegotostadores").freeShippingFrom).toBe(82000);
+    expect(getStore("puertoblest").freeShippingFrom).toBe(65000);
+    expect(getStore("elclubdelcafe").freeShippingFrom).toBe(60000);
+    // Regional tiers (CABA/GBA vs interior) cannot collapse into one gap.
     expect(getStore("johnandjoe").freeShippingFrom).toBeUndefined();
+    expect(getStore("mistizal").freeShippingFrom).toBeUndefined();
+    expect(getStore("kapselmaker").freeShippingFrom).toBeUndefined();
+    expect(getStore("caferegistrado").freeShippingFrom).toBeUndefined();
+    // Weight-based national shipping has no ARS threshold.
+    expect(getStore("mieltostadores").freeShippingFrom).toBeUndefined();
     // "Envíos gratis en 48 hs" is a timing promise, not a spend threshold.
     expect(getStore("indigoroasters").freeShippingFrom).toBeUndefined();
-    expect(getStore("cafedelirante").freeShippingFrom).toBeUndefined();
   });
 
   it("leaves stores without a published policy unconfigured", () => {
     const bare: StoreId[] = [
-      "cafedelirante",
-      "fuegotostadores",
+      "chiquitito",
       "indiosverdes",
       "drupa",
+      "perseverancia",
+      "republicadelcafe",
     ];
     for (const id of bare) {
       const store = getStore(id);
       expect(store.shippingPolicy).toBeUndefined();
+      expect(store.freeShippingFrom).toBeUndefined();
       expect(store.installmentsPolicy).toBeUndefined();
     }
+    expect(getStore("bunatostadores").shippingPolicy).toBeUndefined();
+    expect(getStore("bunatostadores").freeShippingFrom).toBeUndefined();
     expect(getStore("indigoroasters").installmentsPolicy).toBeUndefined();
     expect(getStore("flatnwhite").installmentsPolicy).toBeUndefined();
     expect(getStore("modobarista").installmentsPolicy).toBeUndefined();

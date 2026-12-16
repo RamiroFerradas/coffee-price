@@ -50,6 +50,13 @@ export interface Product {
   fetched_at: string;
 }
 
+export interface StoreShipping {
+  freeShippingFrom: number | null;
+  shippingPolicy: string | null;
+}
+
+export type StoreShippingMap = Partial<Record<StoreId, StoreShipping>>;
+
 export interface RawProduct {
   store: StoreId;
   external_id: string;

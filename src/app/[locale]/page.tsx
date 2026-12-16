@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
-import { getCatalog, getCatalogMeta } from "@/lib/catalog";
+import { getCatalog, getCatalogMeta, getStoreShipping } from "@/lib/catalog";
 import { getCoffeeMarket } from "@/lib/market";
 import { Catalog } from "@/components/catalog";
 import { LocaleSwitch } from "@/components/locale-switch";
@@ -103,6 +103,7 @@ export default async function LocalePage({ params }: PageProps<"/[locale]">) {
   const dict = getDictionary(locale);
   const products = await getCatalog();
   const meta = await getCatalogMeta();
+  const storeShipping = await getStoreShipping();
   const roasterCount = STORES.length;
   const market = await getCoffeeMarket();
   const jsonLd = websiteJsonLd(locale, SITE_URL);
@@ -140,7 +141,12 @@ export default async function LocalePage({ params }: PageProps<"/[locale]">) {
           <EmptyCatalog dict={dict} />
         ) : (
           <Suspense fallback={<SkeletonGrid />}>
-            <Catalog products={products} meta={meta} locale={locale} />
+            <Catalog
+              products={products}
+              meta={meta}
+              storeShipping={storeShipping}
+              locale={locale}
+            />
           </Suspense>
         )}
       </main>

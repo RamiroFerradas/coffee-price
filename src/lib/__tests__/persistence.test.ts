@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getLastSynced, syncStore, toRow } from "@/lib/persistence";
+import { getLastSynced, saveStoreShipping, syncStore, toRow } from "@/lib/persistence";
 import type { RawProduct } from "@/lib/types";
 import { createFakeDb } from "./fake-db";
 
@@ -198,5 +198,45 @@ describe("getLastSynced", () => {
   it("rejects when the read fails", async () => {
     const fake = createFakeDb({ selectError: "connection reset" });
     await expect(getLastSynced(fake.db)).rejects.toThrow(/connection reset/);
+  });
+});
+
+describe("saveStoreShipping", () => {
+  it("upserts the extracted threshold on the store primary key", async () => {
+    const fake = createFakeDb();
+
+    await saveStoreShipping(
+      "manifiesto",
+      {
+        freeShippingFrom: 110000,
+        shippingPolicy: "Envío gratis desde $110.000",
+      },
+      FETCHED_AT,
+      fake.db,
+    );
+
+    expect(fake.upserts).toHaveLength(1);
+    expect(fake.upserts[0].table).toBe("store_shipping");
+    expect(fake.upserts[0].options).toEqual({ onConflict: "store" });
+    expect(fake.upserts[0].rows).toEqual([
+      {
+        store: "manifiesto",
+        free_shipping_from: 110000,
+        shipping_policy: "Envío gratis desde $110.000",
+        fetched_at: ISO,
+      },
+    ]);
+  });
+
+  it("rejects when the upsert fails", async () => {
+    const fake = createFakeDb({ upsertError: "permission denied" });
+    await expect(
+      saveStoreShipping(
+        "manifiesto",
+        { freeShippingFrom: 110000, shippingPolicy: "Envío gratis desde $110.000" },
+        FETCHED_AT,
+        fake.db,
+      ),
+    ).rejects.toThrow(/permission denied/);
   });
 });

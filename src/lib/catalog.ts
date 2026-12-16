@@ -1,7 +1,8 @@
 import { cacheLife, cacheTag } from "next/cache";
 import { getLastSyncedMap } from "@/lib/refresh";
+import { mergeStoreShipping } from "@/lib/shipping";
 import { createSupabaseAdmin } from "@/lib/supabase";
-import type { Product, StoreId } from "@/lib/types";
+import type { Product, StoreId, StoreShippingMap } from "@/lib/types";
 import { STORES } from "@/scrapers/stores";
 
 export interface CatalogMeta {
@@ -63,4 +64,51 @@ export async function getCatalogMeta(): Promise<CatalogMeta> {
   }
 
   return { updatedAt: newest ? newest.toISOString() : null, stores };
+}
+
+interface StoreShippingRow {
+  store: StoreId;
+  free_shipping_from: number | null;
+  shipping_policy: string | null;
+}
+
+function staticStoreShipping(): StoreShippingMap {
+  const fallback: StoreShippingMap = {};
+  for (const store of STORES) {
+    fallback[store.id] = {
+      freeShippingFrom: store.freeShippingFrom ?? null,
+      shippingPolicy: store.shippingPolicy ?? null,
+    };
+  }
+  return fallback;
+}
+
+export async function getStoreShipping(): Promise<StoreShippingMap> {
+  "use cache";
+  cacheTag("products");
+  cacheLife("hours");
+
+  const fallback = staticStoreShipping();
+  if (!isSupabaseConfigured()) return fallback;
+
+  try {
+    const db = createSupabaseAdmin();
+    const { data, error } = await db
+      .from("store_shipping")
+      .select("store, free_shipping_from, shipping_policy")
+      .order("store");
+    if (error || !data) return fallback;
+    const overrides: StoreShippingMap = {};
+    for (const row of data as StoreShippingRow[]) {
+      overrides[row.store] = {
+        freeShippingFrom: row.free_shipping_from,
+        shippingPolicy: row.shipping_policy,
+      };
+    }
+    return mergeStoreShipping(overrides, fallback);
+  } catch {
+    // Before the store_shipping migration is applied the catalog still works
+    // with the thresholds and policies configured in stores.ts.
+    return fallback;
+  }
 }

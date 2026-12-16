@@ -58,6 +58,8 @@ export interface Dictionary {
     aria: string;
     label: string;
     perKg: (value: string) => string;
+    arsPerKg: (value: string) => string;
+    mepRate: (rate: string) => string;
     sinceYesterday: (change: string) => string;
     note: string;
   };
@@ -124,7 +126,7 @@ export interface Dictionary {
     category: Record<string, string>;
     grind: Record<string, string>;
     freeShipping: string;
-    freeShippingGap: (amount: string) => string;
+    freeShippingFrom: (amount: string) => string;
     viewOnStore: string;
     perKgRef: string;
   };

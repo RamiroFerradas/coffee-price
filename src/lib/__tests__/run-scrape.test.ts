@@ -1,10 +1,12 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { runScrape } from "@/lib/run-scrape";
-import type { RawProduct, StoreId } from "@/lib/types";
-import { STORES } from "@/scrapers/stores";
+import type { RawProduct, StoreId, StoreShipping } from "@/lib/types";
+import { STORES, getStore } from "@/scrapers/stores";
 import { createFakeDb } from "./fake-db";
 
 const NOW = new Date("2026-01-15T12:00:00.000Z");
+
+const noShipping = async (): Promise<StoreShipping | null> => null;
 
 function isoMinutesAgo(minutes: number): string {
   return new Date(NOW.getTime() - minutes * 60_000).toISOString();
@@ -42,7 +44,7 @@ describe("runScrape", () => {
     const scrape = vi.fn(async (id: StoreId) => [rawProduct("p1", id)]);
     const onSynced = vi.fn();
 
-    const result = await runScrape({ now: NOW, db: fake.db, scrape, onSynced });
+    const result = await runScrape({ now: NOW, db: fake.db, scrape, detectShipping: noShipping, onSynced });
 
     expect(scrape).not.toHaveBeenCalled();
     expect(result.reports).toHaveLength(STORE_COUNT);
@@ -59,7 +61,7 @@ describe("runScrape", () => {
     const scrape = vi.fn(async (id: StoreId) => [rawProduct("p1", id)]);
     const onSynced = vi.fn();
 
-    const result = await runScrape({ now: NOW, db: fake.db, scrape, onSynced });
+    const result = await runScrape({ now: NOW, db: fake.db, scrape, detectShipping: noShipping, onSynced });
 
     expect(scrape).toHaveBeenCalledTimes(1);
     expect(scrape).toHaveBeenCalledWith("cafedelirante");
@@ -89,6 +91,7 @@ describe("runScrape", () => {
       now: NOW,
       db: fake.db,
       scrape,
+      detectShipping: noShipping,
       onSynced,
     });
 
@@ -111,7 +114,7 @@ describe("runScrape", () => {
     });
     const onSynced = vi.fn();
 
-    const result = await runScrape({ now: NOW, db: fake.db, scrape, onSynced });
+    const result = await runScrape({ now: NOW, db: fake.db, scrape, detectShipping: noShipping, onSynced });
 
     expect(scrape).toHaveBeenCalledTimes(2);
     const failed = result.reports.find((r) => r.store === "cafedelirante");
@@ -134,6 +137,7 @@ describe("runScrape", () => {
       now: NOW,
       db: fake.db,
       scrape,
+      detectShipping: noShipping,
       onSynced,
     });
 
@@ -155,7 +159,7 @@ describe("runScrape", () => {
     });
     const onSynced = vi.fn();
 
-    const result = await runScrape({ now: NOW, db: fake.db, scrape, onSynced });
+    const result = await runScrape({ now: NOW, db: fake.db, scrape, detectShipping: noShipping, onSynced });
 
     expect(scrape).toHaveBeenCalledTimes(2);
     expect(result.reports.filter((r) => !r.skipped)).toHaveLength(2);
@@ -181,7 +185,7 @@ describe("runScrape", () => {
       return [rawProduct("p1", id)];
     });
 
-    const result = await runScrape({ now: NOW, db: fake.db, scrape });
+    const result = await runScrape({ now: NOW, db: fake.db, scrape, detectShipping: noShipping });
 
     // chiquitito sits late in STORES order but syncs first because it has
     // no lastSynced entry yet.
@@ -201,7 +205,7 @@ describe("runScrape", () => {
     });
     const onSynced = vi.fn();
 
-    const result = await runScrape({ now: NOW, db: fake.db, scrape, onSynced });
+    const result = await runScrape({ now: NOW, db: fake.db, scrape, detectShipping: noShipping, onSynced });
 
     expect(scrape).toHaveBeenCalledTimes(1);
     const [first, ...remaining] = result.reports;
@@ -213,5 +217,57 @@ describe("runScrape", () => {
     expect(result.totalProducts).toBe(1);
     expect(result.syncRan).toBe(true);
     expect(onSynced).toHaveBeenCalledTimes(1);
+  });
+
+  it("persists the shipping threshold detected from the store page", async () => {
+    const fake = createFakeDb();
+    const scrape = vi.fn(async (id: StoreId) => [rawProduct("p1", id)]);
+    const detectShipping = vi.fn(async () => ({
+      freeShippingFrom: 80000,
+      shippingPolicy: "Envío gratis desde $80.000",
+    }));
+
+    const result = await runScrape({
+      stores: ["cafedelirante"],
+      now: NOW,
+      db: fake.db,
+      scrape,
+      detectShipping,
+    });
+
+    expect(result.reports[0]).toMatchObject({ ok: true, count: 1 });
+    expect(detectShipping).toHaveBeenCalledWith(
+      getStore("cafedelirante"),
+      "https://example.com/p1",
+    );
+    const shippingUpsert = fake.upserts.find((entry) => entry.table === "store_shipping");
+    expect(shippingUpsert?.options).toEqual({ onConflict: "store" });
+    expect(shippingUpsert?.rows).toEqual([
+      {
+        store: "cafedelirante",
+        free_shipping_from: 80000,
+        shipping_policy: "Envío gratis desde $80.000",
+        fetched_at: NOW.toISOString(),
+      },
+    ]);
+  });
+
+  it("keeps the store sync successful when shipping detection fails", async () => {
+    const fake = createFakeDb();
+    const scrape = vi.fn(async (id: StoreId) => [rawProduct("p1", id)]);
+    const detectShipping = vi.fn(async () => {
+      throw new Error("timeout");
+    });
+
+    const result = await runScrape({
+      stores: ["manifiesto"],
+      now: NOW,
+      db: fake.db,
+      scrape,
+      detectShipping,
+    });
+
+    expect(result.reports[0]).toMatchObject({ ok: true, count: 1 });
+    expect(fake.upserts.filter((entry) => entry.table === "store_shipping")).toHaveLength(0);
   });
 });

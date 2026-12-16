@@ -1,9 +1,15 @@
 import { dueStores } from "@/lib/refresh";
-import { getLastSynced, syncStore, type SupabaseLike } from "@/lib/persistence";
-import type { StoreId } from "@/lib/types";
+import {
+  getLastSynced,
+  saveStoreShipping,
+  syncStore,
+  type SupabaseLike,
+} from "@/lib/persistence";
+import type { StoreId, StoreShipping } from "@/lib/types";
 import { enrich } from "@/scrapers/enrich";
 import { scrapeStore } from "@/scrapers/index";
-import { STORES } from "@/scrapers/stores";
+import { detectStoreShipping } from "@/scrapers/shipping-info";
+import { STORES, getStore, type StoreConfig } from "@/scrapers/stores";
 
 export interface ScrapeReport {
   store: StoreId;
@@ -19,6 +25,10 @@ export interface RunScrapeOptions {
   now?: Date;
   db: SupabaseLike;
   scrape?: typeof scrapeStore;
+  detectShipping?: (
+    store: StoreConfig,
+    productUrl: string | null,
+  ) => Promise<StoreShipping | null>;
   onSynced?: () => void;
 }
 
@@ -80,6 +90,21 @@ export async function runScrape(opts: RunScrapeOptions): Promise<ScrapeRunResult
       const { inserted } = await syncStore(target.store, enriched, now, opts.db);
       totalProducts += inserted;
       syncedStores += 1;
+
+      // Shipping metadata is an enrichment, never a reason to fail the sync:
+      // a failed detection (or missing table) keeps the static store fallback.
+      try {
+        const shipping = await (opts.detectShipping ?? detectStoreShipping)(
+          getStore(target.store),
+          raw[0]?.url ?? null,
+        );
+        if (shipping) {
+          await saveStoreShipping(target.store, shipping, now, opts.db);
+        }
+      } catch {
+        // Keep the previously extracted row or the static config fallback.
+      }
+
       reports.push({
         store: target.store,
         ok: true,
